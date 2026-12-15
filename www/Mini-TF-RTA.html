@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MINI TF-RTA v1.14</title>
+<style>
+:root{--bg:#0e1217;--p:#18202a;--t:#e8eef4;--m:#8a98a6;--a:#38bdf8;--b:#fb923c;--g:#4ade80;--r:#f87171;--ln:#2a3542}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif;padding:8px;max-width:1100px}
+h1{font-size:16px;margin:2px 0 6px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:6px 0}
+label{color:var(--m);font-size:12px;display:flex;flex-direction:column;gap:2px}
+label.c{flex-direction:row;align-items:center;gap:5px;color:var(--t)}
+select,input,button,.btn{background:var(--p);color:var(--t);border:1px solid var(--ln);border-radius:6px;padding:7px 9px;font:inherit}
+button,.btn{cursor:pointer;color:var(--t);font-size:13px}
+button.on{background:#0c4a6e;border-color:var(--a)}
+#go{background:#14532d;border-color:var(--g);font-weight:600}
+#go.run{background:#7f1d1d;border-color:var(--r)}
+input[type=number]{width:70px}input[type=text]{width:140px}input[type=range]{padding:0;width:110px}
+#cv,#cr,#ck{width:100%;height:66vh;min-height:380px;max-height:620px;background:#0a0d11;border:1px solid var(--ln);border-radius:8px;display:block;touch-action:pan-y}
+#rd2{font-size:13px;color:var(--a);min-height:18px;margin:4px 0}
+#st{font-size:13px;line-height:1.6}
+#msg{font-size:13px;color:var(--b);min-height:18px}
+summary{cursor:pointer;color:var(--m);margin:8px 0}
+.ok{color:var(--g)}.wr{color:var(--b)}.bd{color:var(--r)}
+#cr,#ck{display:none}
+#ck{height:42vh;min-height:300px}
+#kalp{display:none;background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;margin:6px 0}
+#kss{font-size:13px;color:var(--m);line-height:1.5;margin:4px 0}
+#kinfo{font-size:13px;line-height:1.45;border-top:1px solid var(--ln);margin-top:4px;padding-top:6px}#kinfo ol{margin:4px 0 4px 18px;padding:0}
+#ki{border-radius:50%;width:30px;height:30px;padding:0;font-weight:700;color:var(--a)}
+[hidden]{display:none!important}
+.vl{color:var(--m);font-size:12px;display:flex;flex-direction:column;gap:2px}
+.vl b{color:var(--a);font-size:14px}
+.vb{display:flex;gap:4px;align-items:center}
+.vb button{width:34px;height:32px;font-size:18px;line-height:1;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.vb input[type=range]{width:120px}
+#rsp{display:none;background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;margin:6px 0}
+#rsi{border-radius:50%;width:30px;height:30px;padding:0;font-weight:700;color:var(--a)}
+#rsinfo{font-size:13px;line-height:1.45;color:var(--t);border-top:1px solid var(--ln);margin-top:4px;padding-top:6px}
+#rsinfo ol{margin:4px 0 4px 18px;padding:0}#rss{color:var(--m);font-size:12.5px}
+#spl{display:none;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin:6px 0}
+#spv{font-size:46px;font-weight:700;color:var(--g);font-variant-numeric:tabular-nums;line-height:1;min-width:2.6em;text-align:right}
+#spu{color:var(--m);font-size:13px;margin-left:4px}
+#spr{flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px}
+#led{display:flex;gap:2px;height:14px}#led i{flex:1;border-radius:1px;opacity:.18}#led i.on{opacity:1}
+#spi{font-size:13px;color:var(--m)}#spi b{color:var(--t)}#spi .pk{color:var(--g)}
+</style></head><body>
+<h1>MINI TF-RTA v1.14 · Transfer Function & RTA</h1>
+<div class="row"><button id="t1" class="on">TF</button><button id="t2">RTA</button><button id="t3">Kal. Mik</button></div>
+<div class="row">
+<button id="go">▶ Mulai</button>
+<span id="tfb" style="display:contents"><button id="rs">Reset rata-rata</button>
+<button id="rd">Cari ulang delay</button>
+<button id="nl">Nol Latensi</button>
+<button id="nlx">Hapus Nol Latensi</button>
+<button id="inv">Balik fase 180°: Off</button></span>
+<span id="rtab" style="display:none"><button id="rpk">Peak hold: Off</button><button id="rpr">Reset puncak</button><button id="rrs">Reset rata-rata</button>
+<label>Averaging<select id="ravg"><option value="0">Off</option><option value=".125">Fast (125 ms)</option><option value="1" selected>Slow (1 dtk)</option><option value="8">Rata-rata (8 dtk)</option></select></label>
+<label>Smoothing<select id="rbd"><option value="48">1/48 oct</option><option value="24">1/24 oct</option><option value="12" selected>1/12 oct</option><option value="6">1/6 oct</option><option value="3">1/3 oct</option><option value="1">1/1 oct</option></select></label></span>
+</div>
+<canvas id="cv"></canvas>
+<div id="spl"><div style="display:flex;align-items:baseline"><span id="spv">--.-</span><span id="spu">dB SPL</span></div>
+<div id="spr"><div id="led"></div>
+<div class="row" style="margin:0;align-items:center"><select id="rwt"><option value="A">A</option><option value="C" selected>C</option><option value="Z">Z</option></select><select id="rtw"><option value=".125">Fast</option><option value="1" selected>Slow</option></select><button id="rsr">Reset</button></div>
+<div id="spi">Max <b id="smx">--</b> · Leq <b id="slq">--</b> · Peak <b class="pk" id="spk">--</b></div></div></div>
+<canvas id="cr"></canvas>
+<canvas id="ck"></canvas>
+<div id="rd2"></div>
+<div id="st"></div>
+<div id="msg"></div>
+<div id="kalp">
+<div class="row" style="align-items:flex-end;margin:2px 0">
+<label>Sumber suara<select id="kms"><option value="int" selected>Pink Noise dari aplikasi</option><option value="ext">Suara dari luar (aplikasi diam)</option></select></label>
+<label>Durasi rekam<select id="kdur"><option value="20">20 dtk</option><option value="30" selected>30 dtk</option><option value="60">60 dtk</option></select></label>
+<label>Pass<select id="kpass"><option value="1">1</option><option value="2">2 (tukar posisi)</option><option value="3">3</option></select></label>
+<label>Di bawah<select id="kmlo"><option value="0">tanpa batas</option><option value="63">63 Hz tahan</option><option value="100" selected>100 Hz tahan</option><option value="200">200 Hz tahan</option></select></label>
+<label class="c"><input type="checkbox" id="k1k" checked>Nol di 1 kHz</label></div>
+<div class="row" style="align-items:center;margin:2px 0">
+<button id="krr">Rekam Ref</button><button id="kru">Rekam Uji</button><button id="krb">Rekam keduanya (stereo)</button>
+<button id="kbt">Batal</button><button id="khp">Hapus semua</button><button id="ki" aria-label="Info kalibrasi mik" aria-expanded="false">ⓘ</button></div>
+<div id="kss">Belum ada rekaman.</div>
+<div id="kinfo" hidden><b>Apa ini?</b> Menghitung file kalibrasi untuk <b>mik uji</b> dengan membandingkannya dengan <b>mik referensi</b> yang responsnya dipercaya, pada medan suara yang sama. Hasil = respons Uji − Ref per frekuensi; dipakai aplikasi dengan mengurangkannya dari pengukuran.
+<pre style="font-size:11.5px;line-height:1.4;white-space:pre-wrap;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;margin:6px 0">SUARA: HP/Laptop → UCA222 OUT → amplifier/speaker (tanpa mixer)
+MIK  : Mik Uji (pan kiri) + Mik Ref (pan kanan)
+       → mixer (phantom, gain) → Main L/R
+       → UCA222 IN L/R → HP/Laptop</pre>
+<b>Langkah</b><ol>
+<li><b>Sambung sesuai diagram.</b> Jangan sambungkan UCA222 OUT ke input mixer yang masuk ke Main: pink noise bocor langsung ke kedua kanal dan hasil jadi datar palsu.</li>
+<li><b>Mixer:</b> HPF, EQ, kompresor, efek mati. Pan Mik Uji penuh kiri, Mik Ref penuh kanan, Main mix stereo. UCA222 tidak punya gain input, jadi atur gain channel dan fader Main sampai kedua kanal terbaca −30 sampai −12 dBFS tanpa clipping. Matikan fungsi monitor yang mengirim sinyal mik ke speaker (satu-satunya jalur feedback).</li>
+<li><b>Aplikasi:</b> Input <b>Stereo: L=Mik, R=Ref</b>, perangkat input = UCA222. Di laptop pilih juga <b>Perangkat output</b> = UCA222, matikan <i>Listen to this device</i> dan Audio Enhancements. Tekan Mulai.</li>
+<li><b>Cek kebocoran:</b> mute kedua mik, level kedua kanal harus jatuh jauh. Buka satu mik, hanya kanal mik itu yang naik.</li>
+<li>Taruh kedua mik berdampingan (1–2 cm, sejajar, menghadap speaker, minimal 1 m dari speaker). Tekan <b>Rekam keduanya</b> (Pass 1).</li>
+<li><b>Pass 2 (tukar lengkap):</b> tukar posisi fisik mik, tukar juga kabelnya (Mik Uji ke channel kanan, Mik Ref ke kiri), ganti Input ke <b>Stereo: L=Ref, R=Mik</b>, pilih Pass 2, rekam lagi. Dua pass dirata-rata sehingga selisih posisi dan selisih kanal mixer hilang.</li>
+<li>Indikator konsistensi harus di bawah sekitar 1 dB. Lalu tekan <b>Pakai sekarang</b> atau <b>Simpan .txt</b> (muat lagi lewat Kalibrasi mik… di tab TF).</li></ol>
+<b>Hanya satu input?</b> Pasang mik referensi, Rekam Ref; ganti ke mik uji di posisi yang sama, Rekam Uji.<br>
+<b>Catatan:</b> Nol di 1 kHz membuat selisih sensitivitas tidak ikut (level absolut diatur lewat Kalibrasi 94 dB di tab RTA). Di bawah 100–200 Hz hasil ruangan tidak andal, jadi nilainya ditahan. Mik referensi yang punya file kalibrasi sendiri bisa dimuat lewat tombol di bawah. Ketelitian tertinggi tetap memerlukan kopler tekanan atau ruang kedap gema.</div>
+<div class="row" style="align-items:center;margin:2px 0"><button id="kuse">Pakai sekarang</button><button id="ksv">Simpan .txt</button>
+<label class="btn">Kal. mik referensi…<input type="file" id="krf" accept=".txt,.cal,.csv" hidden></label><button id="krfx">Hapus</button></div>
+<div id="kd2" style="font-size:12.5px;color:var(--m)"></div></div>
+<div id="rsp"><div class="row" style="align-items:center;margin:2px 0">
+<button id="rsb">Rata-rata spasial: Mulai</button><button id="rsi" aria-label="Info rata-rata spasial" aria-expanded="false">ⓘ</button>
+<button id="rsr2">Reset</button><button id="rsv">Simpan .txt</button></div>
+<div id="rss">Rata-rata spasial belum dimulai.</div>
+<div id="rsinfo" hidden><b>Apa ini?</b> Merata-ratakan spektrum RTA dari banyak titik saat mik digerakkan, sehingga yang tampil (garis kuning) adalah karakter umum speaker dan ruangan di area dengar, bukan satu titik yang bisa menipu karena pantulan atau lembah lokal.
+<ol><li>Mode Ukur, Sumber Pink Noise, putar cukup keras dan stabil (bisa juga Mode Live untuk musik).</li>
+<li>Tekan Rata-rata spasial: Mulai.</li>
+<li>Gerakkan mik pelan setinggi telinga di area dengar (pola melingkar atau zig-zag 1–2 m). Jauhi dinding dan speaker, jangan menyentuh bodi mik.</li>
+<li>Tunggu status <b>STABIL</b> (biasanya 30–60 detik), tekan Berhenti, lalu Simpan .txt bila perlu.</li></ol>
+Garis cyan = live, kuning = rata-rata spasial. Rata-rata dihitung dalam energi (daya), bukan rata-rata dB. Frame yang clipping otomatis dilewati. Pakai Smoothing 1/3 atau 1/6 oktaf agar mudah dibaca. Fitur ini hanya untuk RTA; jangan memindahkan mik saat mengukur di tab TF karena delay dan koherensi jadi kacau.</div></div>
+<details open><summary>Pengaturan</summary>
+<div class="row">
+<label>Sumber<select id="src"><option value="sweep">Sweep (log)</option><option value="pink">Pink Noise</option><option value="file">File lagu</option></select></label>
+<label id="fl" style="display:none">File lagu<input type="file" id="file" accept="audio/*"></label>
+<div class="vl"><span>Volume <b id="volv">30</b> <span id="vdb"></span></span><div class="vb"><button type="button" id="vm" aria-label="Volume kurang 1">−</button><input type="range" id="vol" min="0" max="100" value="30" step="1"><button type="button" id="vp" aria-label="Volume tambah 1">+</button></div></div>
+<label id="swl">Durasi sweep<select id="sdur"><option value="17" selected>Pendek</option><option value="18">Panjang</option></select></label>
+<label id="rpl">Pengulangan<select id="rep"><option value="3">3×</option><option value="4" selected>4×</option><option value="5">5×</option><option value="0">Kontinu</option></select></label>
+<label>Input<select id="mode"><option value="int">Ref internal (mik mono)</option><option value="lr">Stereo: L=Ref, R=Mik</option><option value="rl">Stereo: L=Mik, R=Ref</option></select></label>
+<label>Perangkat input<select id="dev"><option value="">Default</option></select></label>
+<label id="doutl">Perangkat output<select id="dout"><option value="">Default sistem</option></select></label>
+</div>
+<div id="swh" style="color:var(--m);font-size:12px;margin:0 0 4px">Sweep burst: 1 siklus pemanasan + N sweep, lalu berhenti otomatis, dianalisis, dan hasilnya dibekukan. Kontinu: sweep diulang terus seperti sebelumnya.</div>
+<div id="tfs">
+<div class="row">
+<label>Rata-rata (dtk)<select id="avg"><option>2</option><option>4</option><option selected>8</option><option>16</option><option>32</option></select></label>
+<label>FFT (non-sweep)<select id="fft"><option>8192</option><option selected>16384</option><option>32768</option></select></label>
+<label>Smoothing<select id="sm"><option value="0">Tanpa</option><option value="48">1/48 oct</option><option value="24">1/24 oct</option><option value="12" selected>1/12 oct</option><option value="6">1/6 oct</option><option value="3">1/3 oct</option></select></label>
+<label>Rentang dB<select id="rng"><option value="16">±8</option><option value="24">±12</option><option value="40" selected>±20</option><option value="80">±40</option></select></label>
+<label>Koherensi min<select id="cm"><option value="0">Off</option><option value=".3">0,3</option><option value=".5" selected>0,5</option><option value=".7">0,7</option></select></label>
+<label>Band cari delay<select id="db"><option value="80-12000">80 Hz–12 kHz</option><option value="20-250">Sub 20–250 Hz</option><option value="500-10000">500 Hz–10 kHz</option></select></label>
+<label>Suhu °C<input type="number" id="tmp" value="30" min="-20" max="60"></label>
+</div>
+<div class="row">
+<label class="c"><input type="checkbox" id="nrm" checked>Normalisasi 0 dB (0,5–2 kHz)</label>
+<label class="c"><input type="checkbox" id="shc" checked>Tampil koherensi</label>
+<label class="c"><input type="checkbox" id="shp" checked>Fase terpisah (gaya Smaart)</label>
+<label>Tampilan<select id="lay"><option value="a" selected>Otomatis (menurut lebar layar)</option><option value="3">Smaart Live (3 panel: IR, fase, dB)</option><option value="2">Ringkas (2 panel)</option></select></label>
+<label>Koherensi<select id="cst"><option value="line" selected>Garis merah (gaya Smaart)</option><option value="area">Area hijau</option></select></label>
+<div class="vl">Trim fase (ms)<div class="vb"><button type="button" id="trm" aria-label="Trim kurang 0,05">−</button><input type="number" id="trim" step="0.01" value="0" style="width:84px"><button type="button" id="trp" aria-label="Trim tambah 0,05">+</button><button type="button" id="trk" style="width:auto;padding:0 10px;font-size:13px">Ke puncak IR</button></div></div>
+<label>Rentang fase<select id="prg"><option value="180" selected>±180 (label 120…-120)</option><option value="120">±120 (zoom)</option></select></label>
+<label class="btn">Kalibrasi mik…<input type="file" id="calf" accept=".txt,.cal,.csv" hidden></label>
+<button id="calx">Hapus kalibrasi</button>
+<label class="btn">Muat pembanding…<input type="file" id="cmpf" accept=".txt,.csv" hidden></label>
+<button id="kp">Jadikan pembanding</button>
+<button id="cp">Hapus pembanding</button>
+</div><div class="row" style="border-top:1px solid var(--ln);padding-top:6px">
+<button id="kjs">Simpan sebagai koreksi jalur</button>
+<label class="c"><input type="checkbox" id="kj">Pakai koreksi jalur</label>
+<button id="kjx">Hapus koreksi</button>
+</div><div style="color:var(--m);font-size:12px">Koreksi jalur: sambungkan kabel loopback di sound card (output ke input), ukur Sweep sampai stabil, lalu tekan Simpan sebagai koreksi jalur. Setelah itu ukur speaker lewat sound card yang sama dengan Volume yang sama: lekukan jalur HP (Android) otomatis dihilangkan. Ulangi bila HP direstart, Chrome diperbarui, atau setelan suara HP diubah.</div><div class="row">
+</div>
+<div class="row">
+<label>Nama ukur<input type="text" id="nm" value="TF"></label>
+<button id="sv">💾 Simpan hasil (gaya REW .txt)</button>
+<button id="svs">💾 Simpan gaya Smaart (.txt)</button>
+</div>
+</div>
+<div id="rtas" style="display:none"><div class="row">
+<label>Mode RTA<select id="rmd"><option value="live" selected>Live: dengar suara sekitar (tanpa sinyal)</option><option value="sig">Ukur: putar sinyal uji (Pink/Sweep/lagu)</option></select></label>
+<label>FFT RTA<select id="rfft"><option>8192</option><option>16384</option><option selected>32768</option><option>65536</option></select></label>
+<label>Sinyal<select id="rch"><option value="mic" selected>Mik</option><option value="ref">Ref</option></select></label>
+<label>Atas (dBFS)<select id="rtop"><option>0</option><option>-10</option><option selected>-20</option><option>-30</option><option>-40</option></select></label>
+<label>Rentang (dB)<select id="rspn"><option>40</option><option>60</option><option selected>80</option><option>100</option></select></label>
+<label class="c"><input type="checkbox" id="rbar">Tampil bar</label>
+<label>Offset SPL (dB)<input type="number" id="rofs" value="100" step="0.1"></label>
+<button id="r94">Kalibrasi 94 dB</button>
+</div><div style="color:var(--m);font-size:12px">Live: tidak ada sinyal yang diputar, RTA langsung menganalisa suara yang terdengar mik (musik, suara orang, feedback, dengung). Ukur: sinyal dari pilihan Sumber diputar ke speaker; Pink Noise yang rata akan terlihat datar. Level grafik dalam dBFS (mik terkalibrasi bila file kalibrasi dimuat). dB SPL = dBFS + Offset SPL: pasang kalibrator 94 dB di mik lalu tekan Kalibrasi 94 dB, atau samakan dengan SPL meter referensi.</div></div>
+</details>
+<script>
+const $=id=>document.getElementById(id);
+const R=1<<22,MK=R-1,ref=new Float32Array(R),mes=new Float32Array(R);
+let ctx,proc,stream,wk=null,wkOk=false,wkLoaded=false,burst=null,sr=48000,w=0,running=false,vol=.3,mode='int',srcBuf=null,srcLen=1,sp=0,nch=2;
+let sR=0,sM=0,cn=0,pR=0,pM=0,lvR=-99,lvM=-99,pkR=0,pkM=0;
+let n0=0,dfr=0,locked=false,cands=[],polVotes=[],polHist=[],lastPH=0,shiftCnt=0,lat=0,latEng='',latNote='',swLv=null,swCons=null;
+let N=16384,S=null,nseg=0,sweep=true,win=null,bre,bim,p=0,pInit=false,dirty=false,needDraw=true;
+let trace=null,cal=null,cmp=null,inv=false,cx=-1,fileBuf=null,fileName='',cache={};
+let monoFb=false,nrej=0,rejRun=0,corr=null,corrK=null,corrKN=0,mute=false,lastD=0,lastT=0,lastLv=0,starting=false,pFrom=0,meta={src:'sweep',file:''};
+const KEYS=['src','mode','vol','lay','cst','trim','sdur','rep','avg','fft','sm','rng','cm','db','tmp','nrm','shc','nm','shp','prg','ravg','rbd','rfft','rch','rtop','rspn','rbar','rmd','rwt','rtw','rofs','kj','kms','kdur','kmlo','k1k'];
+try{const j=JSON.parse(localStorage.miniTF||'{}');KEYS.forEach(k=>{if(k in j){const e=$(k);e.type==='checkbox'?e.checked=j[k]:e.value=j[k]}});lat=j.lat||0;latEng=j.latEng||''}catch(e){}
+try{if(!localStorage.miniTFm113){if($('cm').value==='0')$('cm').value='.5';localStorage.miniTFm113='1'}}catch(e){}
+function sv(){try{const j={lat,latEng};KEYS.forEach(k=>{const e=$(k);j[k]=e.type==='checkbox'?e.checked:e.value});localStorage.miniTF=JSON.stringify(j)}catch(e){}}
+const msg=t=>$('msg').textContent=t||'';
+const trS=()=>(+$('trim').value||0);
+
+/* FFT radix-2 */
+const tw={};
+function fft(re,im,iv){const n=re.length;
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ let T=tw[n];if(!T){T=tw[n]={c:new Float64Array(n/2),s:new Float64Array(n/2)};for(let i=0;i<n/2;i++){T.c[i]=Math.cos(2*Math.PI*i/n);T.s[i]=Math.sin(2*Math.PI*i/n)}}
+ const sg=iv?1:-1;
+ for(let len=2;len<=n;len<<=1){const h=len>>1,st=n/len;
+  for(let i=0;i<n;i+=len)for(let k=0,t=0;k<h;k++,t+=st){const wr=T.c[t],wi=sg*T.s[t],a=i+k,b=a+h;
+   const xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}
+const hann=n=>{const a=new Float64Array(n);for(let i=0;i<n;i++)a[i]=.5-.5*Math.cos(2*Math.PI*i/n);return a};
+
+/* Sumber */
+const swN=()=>1<<(+$('sdur').value+(sr>60000?1:0));
+function updSw(){const sw=$('src').value==='sweep';$('swl').style.display=$('rpl').style.display=sw?'flex':'none';$('swh').style.display=sw?'block':'none';
+ const f1=v=>v.toFixed(1).replace('.',',');
+ [...$('sdur').options].forEach(o=>{const n=1<<(+o.value+(sr>60000?1:0));o.textContent=(o.value==='17'?'Pendek':'Panjang')+' (sweep '+f1((n-Math.round(.25*sr))/sr)+' dtk · siklus '+f1(n/sr)+' dtk)'});
+ const rp=+$('rep').value,n=swN();$('swh').textContent=rp>0?'Sweep burst: 1 siklus pemanasan + '+rp+' sweep, lalu berhenti otomatis. Perkiraan waktu ukur ±'+Math.round((rp+1)*n/sr+1.5)+' dtk, lalu analisis dan hasil dibekukan.':'Kontinu: sweep diulang terus sampai Anda menekan Beku.'}
+function mkSweep(P){const a=new Float32Array(P),gp=Math.round(.25*sr),L=P-gp,f1=20,f2=Math.min(20000,sr*.45),T=L/sr,K=Math.log(f2/f1),fd=Math.round(.01*sr);
+ for(let i=0;i<L;i++){const t=i/sr,ph=2*Math.PI*f1*T/K*(Math.exp(t*K/T)-1);let e=1;
+  if(i<fd)e=.5-.5*Math.cos(Math.PI*i/fd);else if(i>=L-fd)e=.5-.5*Math.cos(Math.PI*(L-1-i)/fd);a[i]=.5*e*Math.sin(ph)}return a}
+function mkPink(){const P=1<<18,re=new Float64Array(P),im=new Float64Array(P);
+ for(let i=0;i<P;i++)re[i]=Math.sqrt(-2*Math.log(Math.random()+1e-12))*Math.cos(6.2831853*Math.random());
+ fft(re,im,false);
+ for(let k=0;k<=P/2;k++){const f=k*sr/P,s=f<15?0:1/Math.sqrt(f);re[k]*=s;im[k]*=s;if(k>0&&k<P/2){re[P-k]*=s;im[P-k]*=s}}
+ fft(re,im,true);let m=0;for(let i=0;i<P;i++)m=Math.max(m,Math.abs(re[i]));
+ const a=new Float32Array(P);for(let i=0;i<P;i++)a[i]=re[i]/m;return a}
+async function prepSrc(){
+ const s=$('src').value;
+ if(cache.sr!==sr)cache={sr};
+ if(s==='sweep'){const P=swN();srcBuf=cache['sw'+P]||(cache['sw'+P]=mkSweep(P))}
+ else if(s==='pink')srcBuf=cache.pk||(cache.pk=mkPink());
+ else{if(!fileBuf)throw new Error('Pilih file lagu dulu');srcBuf=fileBuf}
+ srcLen=srcBuf.length;sp=0;if(wk)wk.port.postMessage({b:srcBuf})}
+function ensureCtx(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});sr=ctx.sampleRate;updSw()}
+let decoding=false;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ fileBuf=null;fileName='';decoding=true;
+ try{ensureCtx();
+  const isMp3=/\.mp3$/i.test(f.name)||f.type==='audio/mpeg';
+  /* Lagu panjang (mis. mix 1 jam) gagal di-decode karena memori. MP3 dipotong awalnya saja (cukup 4-5 menit, otomatis diulang/loop). */
+  const lim=[6e6,3e6,1.5e6];let d=null,lastErr=null,cut=false;
+  for(let t=0;t<(isMp3?lim.length:1)&&!d;t++){
+   try{
+    let blob=f;if(isMp3&&f.size>lim[t]){blob=f.slice(0,lim[t]);cut=true}
+    msg('Memuat & decode file lagu… mohon tunggu'+(t?' (coba ulang, bagian lebih pendek)':''));
+    d=await ctx.decodeAudioData(await blob.arrayBuffer());
+   }catch(er){lastErr=er;d=null}}
+  if(!d)throw lastErr||new Error('format tidak didukung');
+  const a=new Float32Array(d.length),c=d.numberOfChannels;
+  for(let ch=0;ch<c;ch++){const x=d.getChannelData(ch);for(let i=0;i<a.length;i++)a[i]+=x[i]/c}
+  let m=0;for(let i=0;i<a.length;i++)m=Math.max(m,Math.abs(a[i]));for(let i=0;i<a.length;i++)a[i]*=.9/(m||1);
+  fileBuf=a;fileName=f.name;
+  msg('File dimuat: '+f.name+' ('+(a.length/sr).toFixed(1)+' dtk'+(cut?', dipotong dari awal lagu, diputar berulang':'')+'). Tekan Mulai.');
+  if(running){await prepSrc();resetAvg();pFrom=w;locked=false;cands=[];polVotes=[];polHist=[];trace=null}
+ }catch(err){fileBuf=null;e.target.value='';msg('Gagal membaca file lagu: '+(err&&err.message?err.message:err)+'. Coba lagu yang lebih pendek (mp3/wav, di bawah ~10 menit).')}
+ decoding=false};
+
+/* Audio */
+function onAudio(e){
+ const a=e.inputBuffer.getChannelData(0),b=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):a;
+ const o0=e.outputBuffer.getChannelData(0),o1=e.outputBuffer.numberOfChannels>1?e.outputBuffer.getChannelData(1):o0;
+ for(let i=0;i<a.length;i++){
+  const s=mute?0:srcBuf[sp]*vol;if(++sp>=srcLen)sp=0;o0[i]=s;o1[i]=s;
+  let r,m;if(mode==='int'){r=s;m=a[i]}else if(mode==='lr'){r=a[i];m=b[i]}else{r=b[i];m=a[i]}
+  const j=w&MK;ref[j]=r;mes[j]=m;w++;sR+=r*r;sM+=m*m;cn++;
+  const ar=r<0?-r:r,am=m<0?-m:m;if(ar>pR)pR=ar;if(am>pM)pM=am}}
+/* Mesin audio: AudioWorklet (thread audio terpisah, tidak putus walau layar sibuk) */
+const WK=`class TFP extends AudioWorkletProcessor{
+constructor(){super();this.b=new Float32Array(1);this.n=1;this.sp=0;this.v=0;this.tv=0;this.mt=0;this.md=0;this.lim=0;this.pl=0;this.on=0;this.k=0;this.R=new Float32Array(2048);this.M=new Float32Array(2048);
+this.port.onmessage=e=>{const d=e.data;if(d.b){this.b=d.b;this.n=d.b.length;this.sp=0}if('v' in d)this.tv=d.v;if('mt' in d)this.mt=d.mt;if('md' in d)this.md=d.md;if('lim' in d)this.lim=d.lim;if(d.go){this.on=1;this.pl=0}}}
+process(inp,out){const o=out[0],o0=o[0],o1=o[1]||o[0],n=o0.length;
+if(!this.on){for(let j=0;j<n;j++){o0[j]=0;o1[j]=0}return true}
+const ic=inp[0]||[],a=ic[0],b=ic[1]||ic[0];
+for(let j=0;j<n;j++){
+ this.v+=(this.tv-this.v)*.003;
+ let s=0;
+ if(!this.mt&&(!this.lim||this.pl<this.lim)){s=this.b[this.sp]*this.v;if(++this.sp>=this.n)this.sp=0}
+ this.pl++;o0[j]=s;o1[j]=s;
+ const x=a?a[j]:0,y=b?b[j]:0;let r,m;
+ if(this.md===0){r=s;m=x}else if(this.md===1){r=x;m=y}else{r=y;m=x}
+ this.R[this.k]=r;this.M[this.k]=m;
+ if(++this.k===2048){this.port.postMessage({r:this.R,m:this.M},[this.R.buffer,this.M.buffer]);this.R=new Float32Array(2048);this.M=new Float32Array(2048);this.k=0}}
+return true}}
+registerProcessor('tfp',TFP);`;
+async function ensureWk(){wkOk=false;if(!(ctx.audioWorklet&&window.AudioWorkletNode))return;
+ try{if(!wkLoaded){await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'application/javascript'})));wkLoaded=true}wkOk=true}catch(e){wkOk=false}}
+function ingest(r,m){for(let i=0;i<r.length;i++){const a=r[i],b=m[i],j=w&MK;ref[j]=a;mes[j]=b;w++;sR+=a*a;sM+=b*b;cn++;
+ const ar=a<0?-a:a,am=b<0?-b:b;if(ar>pR)pR=ar;if(am>pM)pM=am}}
+function engineGo(mic){
+ if(wkOk){wk=new AudioWorkletNode(ctx,'tfp',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
+  wk.port.onmessage=e=>{if(running&&e.data.r)ingest(e.data.r,e.data.m)};
+  mic.connect(wk);wk.connect(ctx.destination);
+  wk.port.postMessage({b:srcBuf,v:vol,md:mode==='lr'?1:mode==='rl'?2:0,mt:mute?1:0,lim:burst?burst.total:0,go:1})}
+ else{proc=ctx.createScriptProcessor(16384,2,2);proc.onaudioprocess=onAudio;mic.connect(proc);proc.connect(ctx.destination)}}
+function stopAudio(){
+ if(wk){try{wk.port.onmessage=null;wk.port.postMessage({mt:1});wk.disconnect()}catch(e){}wk=null}
+ if(proc){proc.onaudioprocess=null;try{proc.disconnect()}catch(e){}proc=null}
+ if(stream){stream.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=null}}
+async function start(){
+ if(starting||running)return;
+ if(burst&&burst.stage===1)return msg('Tunggu analisis burst selesai.');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return msg('Mikrofon tidak tersedia di cara buka ini. Buka lewat https, localhost, atau file lokal di browser Chrome/Edge/Safari (bukan penampil file).');
+ updMute();if(!mute&&$('src').value==='file'&&decoding)return msg('File lagu masih diproses, tunggu sampai muncul "File dimuat".');
+ if(!mute&&$('src').value==='file'&&!fileBuf)return msg('Pilih file lagu dulu (atau file gagal dimuat, lihat pesan sebelumnya).');
+ starting=true;
+ try{ensureCtx();applySink();await ctx.resume();await ensureWk();latNote='';if(lat&&latEng!==(wkOk?'wk':'sp')){latNote='Nol Latensi lama dihapus karena dibuat di mesin audio lain (ukur ulang Nol Latensi bila perlu). ';lat=0;latEng='';sv()}try{await prepSrc()}catch(e){if(!mute)throw e;srcBuf=new Float32Array(1);srcLen=1;sp=0}
+  const c={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}};
+  if($('dev').value)c.deviceId={exact:$('dev').value};
+  stream=await navigator.mediaDevices.getUserMedia({audio:c});
+  const tr=stream.getAudioTracks()[0];nch=tr.getSettings().channelCount;fillDevs();
+  mode=$('mode').value;vol=Math.pow($('vol').value/100,2);
+  const mono=mode!=='int'&&nch===1;monoFb=mono;if(mono)mode='int';
+  const mic=ctx.createMediaStreamSource(stream);
+  tr.onended=()=>{freeze();msg('Perangkat input terputus. Periksa kabel/izin, lalu tekan Mulai lagi.')};
+  w=0;locked=false;cands=[];polVotes=[];polHist=[];shiftCnt=0;n0=0;dfr=0;trace=null;resetAvg();sR=sM=cn=pR=pM=0;lastD=0;needDraw=true;
+  running=true;$('go').textContent='❄ Beku';$('go').classList.add('run');
+  burst=null;swLv=null;swCons=null;{const rp=+$('rep').value;if(tab==='tf'&&$('src').value==='sweep'&&!mute&&rp>0){const P=N;burst={reps:rp,P,total:(rp+1)*P,end:(rp+1)*P+Math.round(1.5*sr),stage:0,lm:0}}}
+  engineGo(mic);
+  msg(latNote+(mono?'PERHATIAN: perangkat input hanya memberi 1 kanal (mono), mode Stereo tidak bisa dipakai. Otomatis memakai Ref internal.':''))
+ }catch(e){stopAudio();msg('Gagal mulai: '+e.message+(e.name==='NotAllowedError'?' (izinkan akses mikrofon di pengaturan browser)':e.name==='OverconstrainedError'||e.name==='NotFoundError'?' (perangkat input tidak ditemukan, pilih Default)':''))}
+ starting=false}
+function freeze(){
+ if(!running)return;if(burst&&burst.stage===0)burst=null;if(locked){pump();makeTrace()}running=false;
+ stopAudio();
+ $('go').textContent='▶ Mulai';$('go').classList.remove('run');needDraw=true;msg(tab==='cal'?'Dihentikan. Rekaman yang berjalan dibatalkan.':tab==='rta'?'RTA dibekukan. Tekan Mulai untuk lanjut.':trace?'Beku: sinyal dimatikan, hasil siap disimpan.':'Dihentikan sebelum ada hasil. Tekan Mulai dan tunggu sekitar 6 detik.')}
+async function fillDevs(){try{const all=await navigator.mediaDevices.enumerateDevices(),d=all.filter(x=>x.kind==='audioinput'),s=$('dev'),cur=s.value;
+ s.innerHTML='<option value="">Default</option>'+d.filter(x=>x.deviceId&&x.deviceId!=='default').map(x=>'<option value="'+x.deviceId+'">'+(x.label||'Input '+x.deviceId.slice(0,5)).replace(/</g,'')+'</option>').join('');s.value=cur;if(s.selectedIndex<0)s.value='';
+ const o=all.filter(x=>x.kind==='audiooutput'),so=$('dout'),co=so.value;
+ so.innerHTML='<option value="">Default sistem</option>'+o.filter(x=>x.deviceId&&x.deviceId!=='default').map(x=>'<option value="'+x.deviceId+'">'+(x.label||'Output '+x.deviceId.slice(0,5)).replace(/</g,'')+'</option>').join('');so.value=co;if(so.selectedIndex<0)so.value=''}catch(e){}}
+const sinkOk=!!(window.AudioContext&&AudioContext.prototype.setSinkId);if(!sinkOk)$('doutl').style.display='none';
+function applySink(){if(!ctx||!sinkOk)return;ctx.setSinkId($('dout').value||'').catch(e=>msg('Gagal mengarahkan output: '+e.message+'. Pilih Default sistem atau atur output di pengaturan suara perangkat.'))}
+$('dout').addEventListener('change',applySink);
+
+/* Analisis */
+function resetAvg(){S=null;nseg=0;nrej=0;rejRun=0;pInit=false;dirty=false;sweep=$('src').value==='sweep';
+ N=sweep?swN():+$('fft').value;pFrom=0;meta={src:$('src').value,file:fileName};win=sweep?null:hann(N);bre=new Float64Array(N);bim=new Float64Array(N)}
+function seg(q,hop){
+ const re=bre,im=bim;
+ for(let i=0;i<N;i++){const v=win?win[i]:1;re[i]=ref[(q+i)&MK]*v;im[i]=mes[(q+n0+i)&MK]*v}
+ fft(re,im,false);
+ const H=N/2,avg=+$('avg').value;let al=burst?1/(nseg+1):sweep?Math.max(1/(nseg+1),1/Math.max(4,Math.round(avg*sr/hop))):Math.max(1/(nseg+1),Math.min(.5,hop/(avg*sr)));
+ if(burst&&burst.stage===1&&burst.hk){const bs=burst.bands||(burst.bands=(()=>{const o=[];for(let f=315;f<8000;f*=Math.pow(2,1/3))o.push([Math.max(1,Math.round(f*Math.pow(2,-1/6)*N/sr)),Math.round(f*Math.pow(2,1/6)*N/sr)]);return o})()),row=[];
+  for(const [a,b] of bs){let X=0,Y=0;for(let k=a;k<=b;k++){const nk=N-k,xr=(re[k]+re[nk])/2,xi=(im[k]-im[nk])/2,yr=(im[k]+im[nk])/2,yi=-(re[k]-re[nk])/2;X+=xr*xr+xi*xi;Y+=yr*yr+yi*yi}row.push(10*Math.log10((Y+1e-30)/(X+1e-30)))}burst.hk.push(row)}
+ if(sweep&&S&&nseg>=2){const ka=Math.ceil(100*N/sr),kb=Math.floor(10000*N/sr);let e=0,yy=0;
+  for(let k=ka;k<=kb;k++){const nk=N-k,xr=(re[k]+re[nk])/2,xi=(im[k]-im[nk])/2,yr=(im[k]+im[nk])/2,yi=-(re[k]-re[nk])/2,d=S.xx[k]+1e-30,
+   hr=S.cr[k]/d,hi=S.ci[k]/d,er=yr-(hr*xr-hi*xi),ei=yi-(hr*xi+hi*xr);e+=er*er+ei*ei;yy+=yr*yr+yi*yi}
+  if(e>.3*yy){nrej++;if(++rejRun<3)return;S=null;nseg=0;al=1}rejRun=0}else rejRun=0;
+ if(!S)al=1;
+ if(!S){S={xx:new Float64Array(H+1),yy:new Float64Array(H+1),cr:new Float64Array(H+1),ci:new Float64Array(H+1)};al=1}
+ for(let k=0;k<=H;k++){const nk=(N-k)&(N-1),
+  xr=(re[k]+re[nk])/2,xi=(im[k]-im[nk])/2,yr=(im[k]+im[nk])/2,yi=-(re[k]-re[nk])/2;
+  S.xx[k]+=al*(xr*xr+xi*xi-S.xx[k]);S.yy[k]+=al*(yr*yr+yi*yi-S.yy[k]);
+  S.cr[k]+=al*(xr*yr+xi*yi-S.cr[k]);S.ci[k]+=al*(xr*yi-xi*yr-S.ci[k])}
+ nseg++;dirty=true}
+function pump(){
+ const hop=sweep?N:N>>1,mx=Math.max(n0,0),mn=Math.min(n0,0);
+ if(!pInit||p+mn<w-R+2048){p=Math.max(w-N-mx-hop,-mn,w-R+4096-mn,pFrom);pInit=true}
+ let g=0;while(p+mx+N<=w&&g++<40){seg(p,hop);p+=hop}}
+let dre,dim2,gre,gim;
+function delayCalc(we,quiet){
+ const T=sweep?N:1<<17;if(!dre||dre.length!==T){dre=new Float64Array(T);dim2=new Float64Array(T);gre=new Float64Array(T);gim=new Float64Array(T)}
+ const s0=we-T;let a2=0,b2=0;
+ for(let i=0;i<T;i++){const v=.5-.5*Math.cos(6.283185307*i/T),a=ref[(s0+i)&MK],b=mes[(s0+i)&MK];dre[i]=a*v;dim2[i]=b*v;a2+=a*a;b2+=b*b}
+ if(a2/T<1e-9||b2/T<1e-10){if(!quiet)msg('Sinyal ref/mik terlalu kecil: cek kabel, gain mixer, volume.');return null}
+ fft(dre,dim2,false);
+ const bd=$('db').value.split('-').map(Number),df=sr/T,kl=Math.max(1,Math.floor(bd[0]/df)),kh=Math.min(T/2-1,Math.ceil(bd[1]/df));
+ gre.fill(0);gim.fill(0);
+ for(let k=kl;k<=kh;k++){const nk=T-k,xr=(dre[k]+dre[nk])/2,xi=(dim2[k]-dim2[nk])/2,yr=(dim2[k]+dim2[nk])/2,yi=-(dre[k]-dre[nk])/2,
+  cr=xr*yr+xi*yi,ci=xr*yi-xi*yr,m=Math.hypot(cr,ci)+1e-30;gre[k]=gre[nk]=cr/m;gim[k]=ci/m;gim[nk]=-ci/m}
+ fft(gre,gim,true);
+ let bi=0,bv=0,ss=0;for(let i=0;i<T;i++){const v=Math.abs(gre[i]);ss+=v*v;if(v>bv){bv=v;bi=i}}
+ const str=bv/Math.sqrt(ss/T);
+ if(str<8){if(!quiet)msg('Delay belum ditemukan (korelasi lemah). Naikkan volume/cek input.');return null}
+ const ym=Math.abs(gre[(bi-1+T)%T]),yp=Math.abs(gre[(bi+1)%T]),den=ym-2*bv+yp;
+ let dl=den?.5*(ym-yp)/den:0;dl=Math.max(-.5,Math.min(.5,dl));
+ return{lag:bi<T/2?bi:bi-T,dl,sg:gre[bi]>=0?1:-1,str}}
+function estDelay(){
+ const r=delayCalc(w);if(!r){cands=[];return}
+ const lag=r.lag,dl=r.dl,sg=r.sg,dd=lag+dl;
+ polVotes.push(sg);if(polVotes.length>5)polVotes.shift();
+ if(!locked){cands.push(dd);if(cands.length>2)cands.shift();
+  if(cands.length===2&&Math.abs(cands[0]-cands[1])<2){n0=lag;dfr=dl;locked=true;resetAvg();msg('')}}
+ else{if(Math.abs(dd-(n0+dfr))>3){if(++shiftCnt>=2){locked=false;cands=[];shiftCnt=0;polVotes=[];polHist=[]}}else shiftCnt=0}}
+/* Sweep burst: putar (pemanasan + N sweep), berhenti otomatis, lalu analisis */
+const nxt=()=>new Promise(r=>setTimeout(r,30));
+function burstMsg(now){const b=burst;if(now-b.lm<500)return;b.lm=now;const rest=Math.max(0,Math.ceil((b.end-w)/sr));
+ msg(w<b.total?'Memutar sweep '+Math.min(b.reps+1,Math.floor(w/b.P)+1)+' dari '+(b.reps+1)+' (sweep pertama = pemanasan, tidak dihitung) · sisa '+rest+' dtk':'Merekam ekor suara… '+rest+' dtk')}
+async function runBurst(){
+ const b=burst;b.stage=1;running=false;stopAudio();
+ swLv={m:b.mx===undefined?lvM:b.mx,r:b.rx===undefined?lvR:b.rx,pk:b.pk||0};b.hk=[];
+ $('go').textContent='▶ Mulai';$('go').classList.remove('run');needDraw=true;
+ const P=b.P,Ld=b.total;
+ try{
+  const ds=[];
+  for(const o of [2*P,P,0]){msg('Menganalisis: mencari delay…');await nxt();const r=delayCalc(Ld-o,1);if(r)ds.push(r)}
+  if(!ds.length){b.stage=2;msg('Delay tidak ditemukan. Cek kabel/gain mixer, naikkan Volume (hindari clipping), lalu Mulai lagi.');return}
+  const d=ds.reduce((a,c)=>c.str>a.str?c:a),warn=ds.some(x=>Math.abs(x.lag+x.dl-d.lag-d.dl)>2);
+  n0=d.lag;dfr=d.dl;locked=true;cands=[];polVotes=ds.map(x=>x.sg);polHist=[];shiftCnt=0;
+  resetAvg();
+  for(let k=1;k<=b.reps;k++){msg('Menganalisis sweep '+k+' dari '+b.reps+'…');await nxt();seg(k*P,P)}
+  makeTrace();dirty=false;needDraw=true;b.stage=2;
+  if(b.hk.length>=2){const nb=b.hk[0].length;let t=0;for(let j=0;j<nb;j++){let m=0;b.hk.forEach(q=>m+=q[j]);m/=b.hk.length;let v=0;b.hk.forEach(q=>v+=(q[j]-m)**2);t+=v/b.hk.length}swCons=Math.sqrt(t/nb)}
+  const lvT=' · level mik saat sweep '+swLv.m.toFixed(0)+' dBFS'+(swLv.pk>.98?' (CLIPPING, turunkan Volume)':swLv.m<-45?' (rendah, naikkan Volume atau dekatkan mik)':''),
+   csT=swCons==null?'':' · konsistensi antar sweep '+swCons.toFixed(1)+' dB'+(swCons<1?' (bagus)':swCons<2?' (cukup)':' (rendah: HP/mik bergeser atau ada bunyi lain, ulangi)'),
+   ltT=(lat&&(n0+dfr)/sr*1000-lat<-1)?' · Delay relatif negatif: tekan Hapus Nol Latensi':'';
+  msg('Selesai: '+nseg+' dari '+b.reps+' sweep dirata-ratakan'+(nrej?' ('+nrej+' ditolak karena tidak konsisten)':'')+(warn?' · delay antar siklus kurang konsisten, ulangi bila grafik aneh':'')+lvT+csT+ltT+'. Hasil beku, bisa disimpan.')
+ }catch(e){b.stage=2;msg('Analisis gagal: '+e.message)}}
+
+function calAt(f){if(!cal)return 0;const c=cal.f,n=c.length;if(f<=c[0])return cal.a[0];if(f>=c[n-1])return cal.a[n-1];
+ let i=1;while(c[i]<f)i++;const t=Math.log(f/c[i-1])/Math.log(c[i]/c[i-1]);return cal.a[i-1]+t*(cal.a[i]-cal.a[i-1])}
+function makeTrace(){if(!S)return;trace=buildTrace({ir:1});if(trace&&trace.pol){const n=performance.now();if(n-lastPH>1000||!polHist.length){lastPH=n;polHist.push(trace.pol.sign);if(polHist.length>5)polHist.shift()}}needDraw=true}
+function buildTrace(o){
+ if(!S)return null;
+ const Hn=N/2,df=sr/N,PO=48,f0=20,sw=meta.src==='sweep',f1=Math.min(20000,sr*(sw?.45:.475)),kmin=sw?Math.ceil(20/df):1,kmax=sw?Math.floor(f1/df):Hn,M=Math.floor(Math.log2(f1/f0)*PO)+1;
+ const hr=new Float64Array(Hn+1),hi=new Float64Array(Hn+1),ch=new Float64Array(Hn+1),trs=o.nc?0:trS()*sr/1000;
+ for(let k=1;k<=Hn;k++){const th=2*Math.PI*k*(dfr+trs)/N,c=Math.cos(th),s=Math.sin(th),a=S.cr[k],b=S.ci[k],d=S.xx[k]+1e-30;
+  hr[k]=(a*c-b*s)/d;hi[k]=(a*s+b*c)/d;ch[k]=Math.min(1,(a*a+b*b)/(S.xx[k]*S.yy[k]+1e-60))}
+ if(!o.nc&&$('kj').checked&&corr){corrBins();for(let k=1;k<=Hn;k++){const cr=corrK[2*k],ci=corrK[2*k+1],a=hr[k],b=hi[k];hr[k]=a*cr-b*ci;hi[k]=a*ci+b*cr}}
+ const sm=o.raw?0:+$('sm').value,g=Math.pow(2,1/(2*(sm||96)));
+ const f=new Float64Array(M),mag=new Float64Array(M),ph=new Float64Array(M),coh=new Float64Array(M);
+ for(let i=0;i<M;i++){const fq=f0*Math.pow(2,i/PO);f[i]=fq;const a=fq/g/df,b=fq*g/df;let xr=0,xi=0,pw=0,cc=0;
+  if(b-a<1){let kf=Math.min(Math.max(fq/df,1),Hn-1),k0=Math.floor(kf),t=kf-k0;
+   xr=hr[k0]*(1-t)+hr[k0+1]*t;xi=hi[k0]*(1-t)+hi[k0+1]*t;pw=xr*xr+xi*xi;cc=ch[k0]*(1-t)+ch[k0+1]*t}
+  else{const ka=Math.max(kmin,Math.ceil(a)),kb=Math.min(kmax,Math.floor(b)),n=kb-ka+1;
+   for(let k=ka;k<=kb;k++){xr+=hr[k];xi+=hi[k];pw+=hr[k]*hr[k]+hi[k]*hi[k];cc+=ch[k]}xr/=n;xi/=n;pw/=n;cc/=n}
+  mag[i]=10*Math.log10(pw+1e-30)-(o.ncal?0:calAt(fq));ph[i]=Math.atan2(xi,xr)*180/Math.PI;coh[i]=cc}
+ if(o.norm||(!o.nn&&$('nrm').checked)){let s=0,n=0;for(let i=0;i<M;i++)if(f[i]>=500&&f[i]<=2000&&coh[i]>.2){s+=mag[i];n++}
+  if(!n)for(let i=0;i<M;i++)if(f[i]>=500&&f[i]<=2000){s+=mag[i];n++}
+  if(n){s/=n;for(let i=0;i<M;i++)mag[i]-=s}}
+ let vr=0,vi=0,ws=0,cs=0,cnt=0;
+ for(let i=0;i<M;i++)if(f[i]>=300&&f[i]<=3000){cs+=coh[i];cnt++;if(coh[i]>.5){const r=ph[i]*Math.PI/180;vr+=coh[i]*Math.cos(r);vi+=coh[i]*Math.sin(r);ws+=coh[i]}}
+ const T={f,mag,ph,coh,M,pv:ws?Math.hypot(vr,vi)/ws:0,pa:Math.atan2(vi,vr),pc:cnt?cs/cnt:0,cok:nseg>=2};
+ if(o.ir)calcIR(T,hr,hi,ch,Hn,df);
+ return T}
+/* IR terputihkan (fase saja, dibobot koherensi): dipakai untuk grafik IR dan vonis polaritas */
+function calcIR(T,hr,hi,ch,Hn,df){
+ const D=50,fa=1000,fb=Math.min(8000,sr*.45),us=[];let S0=0;
+ for(let f=Math.ceil(fa/D)*D;f<=fb;f+=D){let ka=Math.max(1,Math.ceil((f-D/2)/df)),kb=Math.min(Hn,Math.floor((f+D/2)/df));if(kb<ka)ka=kb=Math.max(1,Math.min(Hn,Math.round(f/df)));
+  let ur=0,ui=0;for(let k=ka;k<=kb;k++){const m=Math.hypot(hr[k],hi[k])+1e-30,w=ch[k]*ch[k];ur+=w*hr[k]/m;ui+=w*hi[k]/m}
+  const n=kb-ka+1;ur/=n;ui/=n;us.push([2*Math.PI*f/1000,ur,ui]);S0+=Math.hypot(ur,ui)}
+ if(S0<1e-6||T.cok===false)return;
+ const t=[],v=[];for(let x=-3;x<=5.0001;x+=.025){let a=0;for(const [om,ur,ui] of us){const c=om*x;a+=ur*Math.cos(c)-ui*Math.sin(c)}t.push(x);v.push(a/S0)}
+ let pm=-9,pt=0,nm=9,nt=0;for(let i=0;i<t.length;i++)if(t[i]>=-2.5&&t[i]<=2.5){if(v[i]>pm){pm=v[i];pt=t[i]}if(v[i]<nm){nm=v[i];nt=t[i]}}
+ const sg=pm>=-nm?1:-1,pk=sg>0?pm:nm,oth=Math.max(1e-6,sg>0?Math.max(0,-nm):Math.max(0,pm));
+ T.ir={t,v};T.pol={sign:sg,sep:Math.abs(pk)/oth,tpk:sg>0?pt:nt,pk}}
+/* Koreksi jalur */
+try{corr=JSON.parse(localStorage.miniTFcorr||'null')}catch(e){corr=null}
+function corrBins(){if(corrK&&corrKN===N)return;corrKN=N;const Hn=N/2,df=sr/N,c=corr,n=c.f.length,lf=c.f.map(Math.log);corrK=new Float64Array(2*Hn+2);
+ for(let k=1;k<=Hn;k++){const x=Math.log(k*df);let m,p;if(x<=lf[0]){m=c.m[0];p=c.p[0]}else if(x>=lf[n-1]){m=c.m[n-1];p=c.p[n-1]}
+  else{let lo=0,hi=n-1;while(hi-lo>1){const q=(lo+hi)>>1;if(lf[q]<=x)lo=q;else hi=q}const u=(x-lf[lo])/(lf[hi]-lf[lo]);m=c.m[lo]*(1-u)+c.m[hi]*u;p=c.p[lo]*(1-u)+c.p[hi]*u}
+  const a=Math.pow(10,-m/20);corrK[2*k]=a*Math.cos(-p);corrK[2*k+1]=a*Math.sin(-p)}}
+function corrTxt(){if(!corr)return'Koreksi jalur: belum ada<br>';const d=new Date(corr.t);
+ const vd=corr.vol!=$('vol').value;return'Koreksi jalur: '+($('kj').checked?'<b class=ok>AKTIF</b>':'<b class=wr>tidak dipakai</b>')+' (dibuat '+d.toLocaleDateString()+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+', Volume '+corr.vol+')'
+  +($('kj').checked&&vd?' <b class=bd>Volume sekarang '+$('vol').value+' berbeda dari saat koreksi dibuat!</b>':'')+'<br>'}
+$('kjs').onclick=()=>{if(!S||meta.src!=='sweep'||nseg<3)return msg('Pakai Sumber Sweep dengan kabel loopback, tunggu minimal 3 segmen rata-rata, lalu tekan lagi.');
+ const t=buildTrace({raw:1,nc:1,ncal:1,nn:1,norm:1});let pu=0,pv=null;const p=new Array(t.M),m=new Array(t.M);
+ for(let i=0;i<t.M;i++){let v=t.ph[i]*Math.PI/180;if(pv!==null){while(v-pv>Math.PI)v-=2*Math.PI;while(v-pv<-Math.PI)v+=2*Math.PI}pv=v;p[i]=+v.toFixed(4);
+  m[i]=+Math.max(-15,Math.min(15,t.mag[i])).toFixed(2)}
+ corr={f:Array.from(t.f,x=>+x.toFixed(3)),m,p,t:Date.now(),vol:$('vol').value};corrK=null;
+ try{localStorage.miniTFcorr=JSON.stringify(corr)}catch(e){}
+ $('kj').checked=true;sv();makeTrace();msg('Koreksi jalur disimpan (Volume '+corr.vol+'). Hasil loopback sekarang harus datar 0 dB. Lepas kabel loopback lalu ukur speaker.')};
+$('kjx').onclick=()=>{corr=null;corrK=null;try{localStorage.removeItem('miniTFcorr')}catch(e){}$('kj').checked=false;sv();if(S)makeTrace();msg('Koreksi jalur dihapus.')};
+$('kj').addEventListener('change',()=>{if($('kj').checked&&!corr){$('kj').checked=false;msg('Belum ada koreksi jalur. Buat dulu dengan kabel loopback.')}})
+const wrap=v=>{v=((v+180)%360+360)%360-180;return v};
+const phd=v=>inv?wrap(v+180):v;
+function polState(){const p=trace&&trace.pol;if(!p)return null;const h=polHist.slice(-3),stab=h.length<3||h.every(x=>x===h[0]);
+ return{sign:p.sign,sep:p.sep,tpk:p.tpk,lv:(p.sep<1.4||!stab)?0:p.sep>=2?2:1}}
+function polTxt(){
+ const p=polState();if(!p)return['<span class=wr>menunggu data stabil…</span>'];
+ if(!p.lv)return['<span class=wr>TIDAK PASTI</span> · lobus IR + dan − hampir sama ('+p.sep.toFixed(1)+'×). Respons terbatas pita atau fase menyebar. Uji balik kabel speaker.'];
+ return['<b class='+(p.lv===2?'ok':'wr')+'>'+(p.sign>0?'NORMAL (+)':'BALIK (−)')+'</b> · '+(p.lv===2?'YAKIN':'INDIKATIF')+' (puncak IR '+p.sep.toFixed(1)+'× lobus lawan, '+(Math.abs(p.tpk)<.005?0:p.tpk).toFixed(2)+' ms)'+(inv?' · tampilan fase dibalik manual':'')]}
+function polSave(){const p=polState();if(!p)return'?';return p.lv?(p.sign>0?'normal (+)':'inverted (-)')+(p.lv===2?' [confident]':' [indicative]'):'undetermined (IR lobes equal)'}
+
+/* Gambar */
+function draw(){
+ const cv=$('cv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;
+ if(!W)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
+ const ly=$('lay').value,l3=ly==='3'||(ly==='a'&&W>=640&&Hh>=340),sep=l3||$('shp').checked,
+  L=38,Rg=36,Tp=8,B=20,pw=W-L-Rg,av=Hh-Tp-B,rng=+$('rng').value,cm=+$('cm').value,pr=sep?+$('prg').value:180,gap=12,
+  irH=l3?Math.max(56,Math.round(av*.17)):0,avA=av-(l3?irH+gap:0),
+  pH=sep?(avA-gap)*.36:avA,pT=Tp+(l3?irH+gap:0),mH=sep?avA-gap-pH:avA,mT=sep?pT+pH+gap:pT,
+  lx=f=>L+pw*Math.log(f/20)/Math.log(1000),ym=v=>mT+mH*(.5-v/rng),yp=v=>pT+pH*(.5-v/(2*pr)),wp=pH*180/pr;
+ g.font='11px system-ui';g.lineWidth=1;
+ const vg=(t,h)=>{for(let d=20;d<=10000;d*=10)for(let m=1;m<10;m++){const f=d*m;if(f>20000)break;const x=lx(f);
+  g.strokeStyle=m===1?'#33414f':'#1b242e';g.beginPath();g.moveTo(x,t);g.lineTo(x,t+h);g.stroke()}};
+ vg(mT,mH);if(sep)vg(pT,pH);
+ g.fillStyle='#8a98a6';g.textAlign='center';
+ [[31.5,'31,5'],[63,'63'],[125,'125'],[250,'250'],[500,'500'],[1000,'1k'],[2000,'2k'],[4000,'4k'],[8000,'8k'],[16000,'16k']].forEach(([f,t])=>g.fillText(t,lx(f),Hh-6));
+ if(l3){const iT=Tp,t0=-3,t1=5,xt=t=>L+pw*(t-t0)/(t1-t0),yi=v=>iT+irH*(.5-v/2.2);
+  g.strokeStyle='#1b242e';g.textAlign='center';g.fillStyle='#8a98a6';
+  for(let t=-2;t<=4;t++){const x=xt(t);g.beginPath();g.moveTo(x,iT);g.lineTo(x,iT+irH);g.stroke();g.fillText(t,x,iT+irH-2)}
+  g.strokeStyle='#3d5266';g.beginPath();g.moveTo(L,yi(0));g.lineTo(L+pw,yi(0));g.stroke();
+  g.textAlign='left';g.fillText('IR terputihkan (ms)',L+4,iT+11);
+  if(trace&&trace.ir){const r=trace.ir;g.save();g.beginPath();g.rect(L,iT,pw,irH);g.clip();g.strokeStyle='#e8eef4';g.lineWidth=1.3;g.beginPath();
+   for(let i=0;i<r.t.length;i++){const x=xt(r.t[i]),y=yi(r.v[i]);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+   const p=trace.pol;if(p){g.fillStyle=p.sign>0?'#4ade80':'#f87171';g.beginPath();g.arc(xt(p.tpk),yi(p.pk),3.5,0,6.283);g.fill()}g.restore()}
+  g.lineWidth=1}
+ const st=rng/8;g.textAlign='right';
+ for(let i=-4;i<=4;i++){const v=i*st,y=ym(v);g.strokeStyle=i===0?'#3d5266':'#1b242e';g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();
+  g.fillStyle='#38bdf8';g.fillText(+v.toFixed(1),L-4,y+4)}
+ if(sep){for(let v=-pr;v<=pr;v+=60){const y=yp(v);g.strokeStyle=v===0?'#6b5236':'#2a2118';g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();
+   if(Math.abs(v)<180){g.fillStyle='#fb923c';g.textAlign='right';g.fillText(v,L-4,y+4)}}
+  g.textAlign='left';g.fillStyle='#8a98a6';g.fillText('Fase °',L+4,pT+11);g.fillText('Magnitudo dB',L+4,mT+11)}
+ else{g.textAlign='left';g.fillStyle='#fb923c';for(let v=-180;v<=180;v+=90)g.fillText(v+'°',L+pw+4,yp(v)+4)}
+ const clip=(t,h)=>{g.save();g.beginPath();g.rect(L,t,pw,h);g.clip()};
+ const line=(f,y,ok,wk,col,lw,dash)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();let pen=false,py=0,px=0;
+  for(let i=0;i<f.length;i++){const yy=y[i];if(!ok[i]||!isFinite(yy)){pen=false;continue}const x=lx(f[i]);
+   if(!pen)g.moveTo(x,yy);
+   else if(wk&&Math.abs(yy-py)>wk*.5){const s=yy>py?wk:-wk;g.lineTo(x,yy-s);g.moveTo(px,py+s);g.lineTo(x,yy)}
+   else g.lineTo(x,yy);
+   pen=true;py=yy;px=x}g.stroke();g.setLineDash([])};
+ if(cmp){const ok=cmp.f.map(()=>true);clip(mT,mH);line(cmp.f,cmp.mag.map(ym),ok,0,'#8a98a6',1.5,[5,3]);g.restore();
+  if(cmp.ph.some(isFinite)){clip(pT,pH);line(cmp.f,cmp.ph.map(v=>yp(phd(v))),ok,wp,'#a8764a',1,[2,3]);g.restore()}}
+ if(trace){const t=trace,ok=Array.from(t.coh,c=>!t.cok||c>=cm);
+  clip(mT,mH);
+  if($('shc').checked&&t.cok){
+   if($('cst').value==='line'){g.globalAlpha=.85;line(t.f,Array.from(t.coh,c=>mT+mH*(1-c)),t.f.map(()=>true),0,'#ef4444',1.2);g.globalAlpha=1}
+   else{g.fillStyle='rgba(74,222,128,.14)';g.beginPath();g.moveTo(lx(t.f[0]),mT+mH);
+    for(let i=0;i<t.M;i++)g.lineTo(lx(t.f[i]),mT+mH-t.coh[i]*mH*.22);g.lineTo(lx(t.f[t.M-1]),mT+mH);g.fill()}}
+  line(t.f,Array.from(t.mag,ym),ok,0,'#38bdf8',2.2);g.restore();
+  clip(pT,pH);line(t.f,Array.from(t.ph,v=>yp(phd(v))),ok,wp,'#fb923c',1.5);g.restore()}
+ else{g.fillStyle='#8a98a6';g.textAlign='center';g.font='13px system-ui';g.fillText(burst&&burst.stage<2?'Merekam sweep… hasil tampil setelah selesai':running?'Mencari delay… (sekitar 4–6 detik)':'Tekan Mulai untuk mengukur',L+pw/2,mT+mH/2)}
+ if(sep&&$('shc').checked&&$('cst').value==='line'){g.fillStyle='#ef4444';g.textAlign='left';g.font='10px system-ui';[0,25,50,75,100].forEach(p=>g.fillText(p+'%',L+pw+3,mT+mH*(1-p/100)+3))}
+ if(cx>=L&&cx<=L+pw){g.strokeStyle='#e8eef4';g.globalAlpha=.5;g.beginPath();g.moveTo(cx,Tp);g.lineTo(cx,Tp+av);g.stroke();g.globalAlpha=1}
+ if(cx>=L&&cx<=L+pw){const f=20*Math.pow(1000,(cx-L)/pw);let tx=Math.round(f)+' Hz';
+  if(trace){const i=Math.max(0,Math.min(trace.M-1,Math.round(Math.log2(f/20)*48)));
+   tx=trace.f[i].toFixed(0)+' Hz · '+trace.mag[i].toFixed(1)+' dB · '+phd(trace.ph[i]).toFixed(0)+'° · koh '+(trace.cok?trace.coh[i].toFixed(2):'–')}
+  $('rd2').textContent=tx}else $('rd2').textContent='Sentuh grafik untuk memasang kursor (tetap tampil setelah jari diangkat; geser ke tepi kiri/kanan untuk menghapus). Biru = dB, oranye = fase, merah/hijau = koherensi, putih = IR, abu = pembanding.'}
+const cv=$('cv');
+['pointermove','pointerdown'].forEach(n=>cv.addEventListener(n,e=>{cx=e.clientX-cv.getBoundingClientRect().left;needDraw=true}));
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){cx=-1;needDraw=true}});
+cv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const W=cv.clientWidth;if(cx<38||cx>W-36){cx=-1;needDraw=true}});
+addEventListener('resize',()=>{needDraw=needR=true});
+
+/* Loop */
+function tick(){
+ const now=performance.now();
+ if(running){
+  if(now-lastLv>300&&cn){lvR=20*Math.log10(Math.sqrt(sR/cn)+1e-9);lvM=20*Math.log10(Math.sqrt(sM/cn)+1e-9);pkR=pR;pkM=pM;sR=sM=cn=pR=pM=0;lastLv=now;
+   if(burst&&burst.stage===0&&w>sr){burst.mx=Math.max(burst.mx===undefined?-200:burst.mx,lvM);burst.rx=Math.max(burst.rx===undefined?-200:burst.rx,lvR);burst.pk=Math.max(burst.pk||0,pkM)}}
+  if(burst){if(burst.stage===0){if(w>=burst.end)runBurst();else burstMsg(now)}}
+  else{
+  if(tab==='tf'&&now-lastD>(locked&&!shiftCnt?8000:1000)&&w>(sweep?N:1<<17)+16){lastD=now;estDelay()}
+  if(tab==='tf'&&locked){pump();if(dirty&&now-lastT>200){makeTrace();lastT=now;dirty=false}}}}
+ if(tab==='rta'){rtaTick(now);return}
+ if(tab==='cal'){calTick(now);return}
+ const c=331.3+.606*(+$('tmp').value||0),tot=(n0+dfr)/sr*1000,rel=tot-lat,dist=rel/1000*c;
+ const sl=(!running&&swLv&&tab==='tf')?swLv:null,clip=(pkR>.98||pkM>.98)?' <b class=bd>CLIPPING!</b>':'';
+ $('st').innerHTML=(running||trace?'Delay total <b>'+(locked||trace?tot.toFixed(2):'–')+' ms</b> '+(locked?'🔒':'(mencari)')+' · relatif <b>'+(locked||trace?rel.toFixed(2):'–')+' ms</b> = <b>'+(locked||trace?dist.toFixed(2):'–')+' m</b> @'+$('tmp').value+'°C<br>'
+  +(lat&&locked&&rel<-1?'<b class=bd>Delay relatif negatif: Nol Latensi lama tidak cocok, tekan Hapus Nol Latensi.</b><br>':'')+'Level ref '+(sl?sl.r:lvR).toFixed(0)+' dBFS · mik '+(sl?sl.m:lvM).toFixed(0)+' dBFS'+(sl?' (saat sweep)':'')+clip+' · rata-rata '+nseg+' segmen'+(nrej?' ('+nrej+' ditolak)':'')+' · '+sr+' Hz<br>'+(sl&&swCons!=null?'Konsistensi antar sweep <b class='+(swCons<1?'ok':swCons<2?'wr':'bd')+'>'+swCons.toFixed(1)+' dB</b><br>':'')+'Input '+(nch||'?')+' kanal · mesin audio '+(wkOk?'AudioWorklet':'<b class=wr>ScriptProcessor (cadangan, bisa putus-putus)</b>')+(monoFb?' · <b class=bd>Stereo tidak tersedia (input mono), memakai Ref internal</b>':'')+'<br>':'')
+  +corrTxt()
+  +(trS()?'Trim fase <b>'+trS().toFixed(2)+' ms</b><br>':'')+'Polaritas: '+polTxt()[0];
+ if(needDraw){needDraw=false;draw()}}
+setInterval(tick,120);
+
+/* Berkas */
+function parseTxt(t){const f=[],a=[],p=[];t.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l||/^[*#"\/;]/.test(l))return;
+ if(!l.includes('.')&&/[;\t]/.test(l))l=l.replace(/,/g,'.');
+ const x=l.split(/[\s,;\t]+/).map(Number);if(x.length>=2&&isFinite(x[0])&&isFinite(x[1])&&x[0]>0){f.push(x[0]);a.push(x[1]);p.push(x.length>2&&isFinite(x[2])?x[2]:NaN)}});return{f,a,p}}
+$('calf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=parseTxt(await f.text());e.target.value='';
+ if(r.f.length<3){msg('File kalibrasi tidak terbaca.');return}
+ const o=r.f.map((x,i)=>i).sort((a,b)=>r.f[a]-r.f[b]);cal={f:o.map(i=>r.f[i]),a:o.map(i=>r.a[i])};msg('Kalibrasi mik dimuat: '+f.name+' ('+r.f.length+' titik)');if(S)makeTrace()};
+$('calx').onclick=()=>{cal=null;if(S)makeTrace();msg('Kalibrasi mik dihapus.')};
+$('cmpf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=parseTxt(await f.text());e.target.value='';
+ if(r.f.length<3){msg('File pembanding tidak terbaca.');return}
+ let s=0,n=0;r.f.forEach((x,i)=>{if(x>=500&&x<=2000){s+=r.a[i];n++}});s=n?s/n:0;
+ cmp={f:r.f,mag:r.a.map(v=>v-s),ph:r.p};needDraw=true;msg('Pembanding dimuat (dinormalisasi 0 dB di 0,5–2 kHz): '+f.name)};
+$('kp').onclick=()=>{if(!trace)return msg('Belum ada hasil.');cmp={f:Array.from(trace.f),mag:Array.from(trace.mag),ph:Array.from(trace.ph,phd)};needDraw=true;msg('Hasil sekarang dijadikan pembanding.')};
+$('cp').onclick=()=>{cmp=null;needDraw=true};
+$('sv').onclick=()=>{
+ if(!trace)return msg('Belum ada hasil untuk disimpan.');const tq=buildTrace({raw:1});
+ const d=new Date(),z=n=>String(n).padStart(2,'0'),stamp=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds()),
+  nm=($('nm').value||'TF').trim().replace(/[^\w.\- ]+/g,'_'),s=meta.src,
+  sn=s==='sweep'?'Log sweep (periodik)':s==='pink'?'Pink noise':'File lagu: '+meta.file,
+  tot=(n0+dfr)/sr*1000,c=331.3+.606*(+$('tmp').value||0),pl=polSave();
+ let t='* Measurement data measured by MINI TF-RTA v1.14\n* Source: '+sn+'\n* Format: Transfer function, '+(+$('sm').value?'1/'+$('sm').value+' octave smoothing':'no smoothing')+', FFT '+N+', average '+$('avg').value+' s\n'
+  +'* Dated: '+d.toLocaleString()+'\n* Measurement: '+nm+'\n* Delay: '+tot.toFixed(3)+' ms (relative '+(tot-lat).toFixed(3)+' ms, '+((tot-lat)/1000*c).toFixed(3)+' m at '+$('tmp').value+' C)\n'
+  +'* Path correction (loopback): '+($('kj').checked&&corr?'applied':'none')+'\n* Phase trim: '+trS().toFixed(2)+' ms\n* Polarity: '+pl+(inv?' (phase inverted 180 deg in file)':'')+'\n* Mic calibration: '+(cal?'applied':'none')+', normalised 0 dB at 0.5-2 kHz: '+($('nrm').checked?'yes':'no')+'\n'
+  +'* Freq(Hz) SPL(dB) Phase(degrees)\n';
+ for(let i=0;i<tq.M;i++)t+=tq.f[i].toFixed(4)+' '+tq.mag[i].toFixed(3)+' '+phd(tq.ph[i]).toFixed(2)+'\n';
+ const a=document.createElement('a'),fn=nm+'_TF_'+stamp+'.txt';a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg('Tersimpan: '+fn)};
+
+/* Kalibrasi mik */
+let kRec=null,kP=[{},{},{}],kF=null,kRes=null,kcx=-1,kRefCal=null,needK=true,kT0=0,kLast=0,kw=null,kre=null,kim=null;
+const KN=32768;
+function ical(c,f){if(!c)return 0;const x=c.f,n=x.length;if(f<=x[0])return c.a[0];if(f>=x[n-1])return c.a[n-1];let i=1;while(x[i]<f)i++;const t=Math.log(f/x[i-1])/Math.log(x[i]/x[i-1]);return c.a[i-1]+t*(c.a[i]-c.a[i-1])}
+function kStart(who){
+ if(!running)return msg('Tekan Mulai di bagian atas dulu, atur level mik, lalu rekam.');
+ if(who==='RT'&&(monoFb||mode==='int'))return msg('Rekam keduanya butuh Input Stereo (L=Mik uji, R=Ref/mik referensi) dengan perangkat 2 kanal. Pakai Rekam Ref lalu Rekam Uji bila input hanya 1.');
+ if(w<KN+8)return msg('Tunggu sebentar, buffer belum terisi.');
+ const H=KN/2;kT0=0;kRec={who,dur:+$('kdur').value,el:0,n:0,clip:0,pass:+$('kpass').value-1,aT:who!=='R'?new Float64Array(H+1):null,aR:who!=='T'?new Float64Array(H+1):null};
+ msg('Merekam…');needK=true}
+function calStep(now){const q=kRec;if(!q)return;const dt=kT0?Math.min(1,(now-kT0)/1000):.1;kT0=now;
+ if(!kw){kw=hann(KN);kre=new Float64Array(KN);kim=new Float64Array(KN)}
+ if(pkR>.98||pkM>.98){q.clip++;return}
+ const H=KN/2,acc=(buf,A)=>{for(let i=0;i<KN;i++){kre[i]=buf[(w-KN+i)&MK]*kw[i];kim[i]=0}fft(kre,kim,false);for(let k=0;k<=H;k++)A[k]+=dt*(kre[k]*kre[k]+kim[k]*kim[k])};
+ if(q.who==='R')acc(mes,q.aR);else if(q.who==='T')acc(mes,q.aT);else{acc(mes,q.aT);acc(ref,q.aR)}
+ q.el+=dt;q.n++;if(q.el>=q.dur)kFinish()}
+function kFinish(){const q=kRec;kRec=null;const p=kP[q.pass],H=KN/2;
+ const mk=A=>{const S=new Float64Array(H+1);for(let k=0;k<=H;k++)S[k]=A[k]/q.el;return bandCurve(S,KN,12,false)};
+ if(q.aT){const b=mk(q.aT);p.T=b.l;kF=b.f}if(q.aR){const b=mk(q.aR);p.R=b.l;kF=b.f}
+ kCompute();needK=true;msg('Rekaman selesai ('+Math.round(q.el)+' dtk'+(q.clip?', '+q.clip+' frame clipping dilewati':'')+').')}
+function kCompute(){kRes=null;if(!kF)return;const M=kF.length,ds=[];
+ kP.forEach(p=>{if(p.T&&p.R){const d=new Float64Array(M);for(let i=0;i<M;i++)d[i]=p.T[i]-(p.R[i]-ical(kRefCal,kF[i]));ds.push(d)}});
+ if(!ds.length)return;const a=new Float64Array(M);for(let i=0;i<M;i++){let t=0;ds.forEach(d=>t+=d[i]);a[i]=t/ds.length}
+ const lo=+$('kmlo').value;if(lo){let i0=0;while(i0<M-1&&kF[i0]<lo)i0++;let t=0,n=0;for(let j=i0;j<M&&(kF[j]<=lo*1.26||n<3);j++){t+=a[j];n++}const hv=t/n;for(let i=0;i<i0;i++)a[i]=hv}
+ let off=0;if($('k1k').checked){let t=0,n=0;for(let i=0;i<M;i++)if(kF[i]>=890&&kF[i]<=1120){t+=a[i];n++}if(n){off=t/n;for(let i=0;i<M;i++)a[i]-=off}}
+ let cons=null;if(ds.length>=2){let t=0,n=0;for(let i=0;i<M;i++)if(kF[i]>=200&&kF[i]<=10000){t+=Math.abs(ds[0][i]-ds[1][i]);n++}cons=t/n}
+ kRes={f:kF,a,ds:ds.map(d=>Float64Array.from(d,v=>v-off)),cons}}
+function kTxt(){let t='';for(let i=0;i<3;i++){const p=kP[i];t+='Pass '+(i+1)+': Ref '+(p.R?'✓':'–')+' · Uji '+(p.T?'✓':'–')+'<br>'}
+ if(kRec){t='<b class=wr>Merekam '+(kRec.who==='R'?'Ref':kRec.who==='T'?'Uji':'Ref + Uji')+' (Pass '+(kRec.pass+1)+')</b> '+Math.round(kRec.el)+'/'+kRec.dur+' dtk'+(kRec.clip?' · <b class=bd>clipping '+kRec.clip+'</b>':'')+'<br>'+t}
+ if(kRes){const dsN=kRes.ds.length;t+='Hasil dari '+dsN+' pass'+(kRes.cons!=null?' · konsistensi antar pass <b class='+(kRes.cons<1?'ok':'wr')+'>'+kRes.cons.toFixed(2)+' dB</b>'+(kRes.cons<1?' (bagus)':' (tukar posisi/ulang, mik bergeser?)'):' · <span class=wr>1 pass: selisih posisi mik belum dirata-ratakan, tambah Pass 2 dengan posisi ditukar</span>')}
+ else t+='Rekam Ref dan Uji (atau keduanya) dalam satu pass untuk menghitung koreksi.';
+ return t}
+function calTick(now){
+ if(running&&kRec&&now-kLast>=100){kLast=now;calStep(now)}
+ const lv=(lvM<-60?'<span class=wr> (terlalu kecil)</span>':lvM>-6?'<span class=bd> (terlalu keras)</span>':'');
+ $('st').innerHTML=running?'Level mik '+lvM.toFixed(0)+' dBFS'+lv+' · ref '+lvR.toFixed(0)+' dBFS'+((pkR>.98||pkM>.98)?' <b class=bd>CLIPPING!</b>':'')+' · input '+(nch||'?')+' kanal'+(monoFb?' (mono)':''):'Tekan Mulai untuk mengatur level, lalu rekam.';
+ $('kss').innerHTML=kTxt();
+ if(needK||kRec){needK=false;drawK()}}
+function drawK(){const cv=$('ck'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;if(!W)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
+ const L=38,Rg=12,Tp=8,B=20,pw=W-L-Rg,ph=Hh-Tp-B,lx=f=>L+pw*Math.log(f/20)/Math.log(1000);
+ let mx=6;if(kRes)kRes.ds.concat([kRes.a]).forEach(a=>a.forEach(v=>{mx=Math.max(mx,Math.abs(v))}));mx=Math.ceil(mx/3)*3;
+ const yv=v=>Tp+ph*(mx-v)/(2*mx);g.font='11px system-ui';g.lineWidth=1;
+ for(let d=20;d<=10000;d*=10)for(let m=1;m<10;m++){const f=d*m;if(f>20000)break;const x=lx(f);g.strokeStyle=m===1?'#33414f':'#1b242e';g.beginPath();g.moveTo(x,Tp);g.lineTo(x,Tp+ph);g.stroke()}
+ g.fillStyle='#8a98a6';g.textAlign='center';[20,50,100,200,500,1000,2000,5000,10000,20000].forEach(f=>g.fillText(f>=1000?f/1000+'k':f,lx(f),Hh-6));
+ g.textAlign='right';const st=mx>12?6:3;for(let v=-mx;v<=mx+.01;v+=st){const y=yv(v);g.strokeStyle=v===0?'#3b4b5c':'#1b242e';g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillStyle='#8a98a6';g.fillText((v>0?'+':'')+v,L-4,y+4)}
+ g.save();g.beginPath();g.rect(L,Tp,pw,ph);g.clip();
+ if(kRes){const lin=(a,c,w2)=>{g.strokeStyle=c;g.lineWidth=w2;g.lineJoin='round';g.beginPath();for(let i=0;i<kRes.f.length;i++){const x=lx(kRes.f[i]),y=yv(a[i]);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()};
+  kRes.ds.forEach(d=>lin(d,'#6b7a89',1.2));lin(kRes.a,'#facc15',3);
+  g.fillStyle='#facc15';g.textAlign='right';g.font='12px system-ui';g.fillText('Koreksi (Uji − Ref) dB',L+pw-6,Tp+14);
+  if(kcx>=L&&kcx<=L+pw){g.strokeStyle='#e8eef4';g.globalAlpha=.5;g.beginPath();g.moveTo(kcx,Tp);g.lineTo(kcx,Tp+ph);g.stroke();g.globalAlpha=1}}
+ else{g.fillStyle='#8a98a6';g.textAlign='center';g.font='13px system-ui';g.fillText('Belum ada hasil kalibrasi',L+pw/2,Tp+ph/2)}
+ g.restore();
+ if(kRes&&kcx>=L&&kcx<=L+pw){const fq=20*Math.pow(1000,(kcx-L)/pw);let i=Math.round(Math.log2(fq/20)*12);i=Math.max(0,Math.min(kRes.f.length-1,i));$('kd2').textContent=kRes.f[i].toFixed(0)+' Hz · koreksi '+(kRes.a[i]>0?'+':'')+kRes.a[i].toFixed(1)+' dB'}else $('kd2').textContent=''}
+$('ck').addEventListener('pointermove',e=>{kcx=e.clientX-$('ck').getBoundingClientRect().left;needK=true});
+$('ck').addEventListener('pointerdown',e=>{kcx=e.clientX-$('ck').getBoundingClientRect().left;needK=true});
+$('ck').addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const W=$('ck').clientWidth;if(kcx<38||kcx>W-12){kcx=-1;needK=true}});
+$('ck').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){kcx=-1;needK=true}});
+$('krr').onclick=()=>kStart('R');$('kru').onclick=()=>kStart('T');$('krb').onclick=()=>kStart('RT');
+$('kbt').onclick=()=>{kRec=null;msg('Rekaman dibatalkan.');needK=true};
+$('khp').onclick=()=>{kRec=null;kP=[{},{},{}];kRes=null;needK=true;msg('Semua rekaman kalibrasi dihapus.')};
+$('ki').onclick=()=>{const h=$('kinfo');h.hidden=!h.hidden;$('ki').setAttribute('aria-expanded',String(!h.hidden))};
+$('kmlo').addEventListener('change',()=>{kCompute();needK=true});$('k1k').addEventListener('change',()=>{kCompute();needK=true});
+$('kms').addEventListener('change',()=>{if(tab==='cal'){if($('kms').value==='int'&&$('src').value!=='pink'){$('src').value='pink';if($('src').onchange)$('src').onchange()}updMute()}});
+$('kuse').onclick=()=>{if(!kRes)return msg('Belum ada hasil kalibrasi.');cal={f:Array.from(kRes.f),a:Array.from(kRes.a)};if(S)makeTrace();msg('Kalibrasi mik dipakai ('+cal.f.length+' titik). Simpan .txt bila ingin dipakai lagi nanti.')};
+$('ksv').onclick=()=>{if(!kRes)return msg('Belum ada hasil kalibrasi.');
+ const d=new Date(),z=n=>String(n).padStart(2,'0'),stamp=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());
+ let t='* Mic calibration measured by MINI TF-RTA v1.14\n* Method: Test mic minus reference mic, pink noise, FFT '+KN+', 1/12 octave, '+kRes.ds.length+' pass(es)\n* Dated: '+d.toLocaleString()+'\n* Zero at 1 kHz: '+($('k1k').checked?'yes':'no')+', hold below '+($('kmlo').value||'none')+' Hz, reference mic calibration: '+(kRefCal?'applied':'none')+'\n* Usage: corrected = measured - value\n* Freq(Hz) Value(dB)\n';
+ for(let i=0;i<kRes.f.length;i++)t+=kRes.f[i].toFixed(3)+' '+kRes.a[i].toFixed(2)+'\n';
+ const a=document.createElement('a'),fn='Kalibrasi_mik_'+stamp+'.txt';a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg('Tersimpan: '+fn)};
+$('krf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const q=parseTxt(await f.text());e.target.value='';if(q.f.length<3){msg('File kalibrasi referensi tidak terbaca.');return}
+ const o=q.f.map((x,i)=>i).sort((a,b)=>q.f[a]-q.f[b]);kRefCal={f:o.map(i=>q.f[i]),a:o.map(i=>q.a[i])};kCompute();needK=true;msg('Kalibrasi mik referensi dimuat: '+f.name)};
+$('krfx').onclick=()=>{kRefCal=null;kCompute();needK=true;msg('Kalibrasi mik referensi dihapus.')};
+
+/* Kontrol */
+$('go').onclick=()=>running?freeze():start();
+$('rs').onclick=()=>{resetAvg();pFrom=w;trace=null;needDraw=true};
+
+/* Ekspor gaya Smaart: kolom Frequency/Magnitude/Phase/Coherence, tab, CRLF, grid bin FFT 32768 */
+$('svs').onclick=()=>{
+ if(!trace)return msg('Belum ada hasil untuk disimpan.');const tq=buildTrace({raw:1});
+ const d=new Date(),z=n=>String(n).padStart(2,'0'),stamp=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds()),
+  nm=($('nm').value||'TF').trim().replace(/[^\w.\- ]+/g,'_'),NS=32768,df=sr/NS,f=tq.f,M=tq.M,lf=Array.from(f,Math.log);
+ const pr=Array.from(tq.ph,v=>phd(v)*Math.PI/180);
+ let t='\t'+nm+'\t\t\r\nFrequency (Hz)\tMagnitude (dB)\tPhase (degrees)\tCoherence\r\n';
+ for(let k=1;k<=NS/2;k++){const fq=k*df;
+  if(fq<f[0]||fq>f[M-1]){t+=fq.toFixed(6)+'\t*\t*\t*\r\n';continue}
+  const x=Math.log(fq);let lo=0,hi=M-1;while(hi-lo>1){const m=(lo+hi)>>1;if(lf[m]<=x)lo=m;else hi=m}
+  const u=(x-lf[lo])/(lf[hi]-lf[lo]||1),
+   mg=tq.mag[lo]*(1-u)+tq.mag[hi]*u,co=tq.coh[lo]*(1-u)+tq.coh[hi]*u,
+   cr=Math.cos(pr[lo])*(1-u)+Math.cos(pr[hi])*u,ci=Math.sin(pr[lo])*(1-u)+Math.sin(pr[hi])*u,
+   ph=Math.atan2(ci,cr)*180/Math.PI;
+  t+=fq.toFixed(6)+'\t'+mg.toFixed(2)+'\t'+ph.toFixed(2)+'\t'+co.toFixed(2)+'\r\n'}
+ const a=document.createElement('a'),fn=nm+'_Smaart_'+stamp+'.txt';a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg('Tersimpan (format Smaart): '+fn)};
+$('rd').onclick=()=>{if(!running)return msg('Tekan Mulai dulu, lalu cari ulang delay.');locked=false;cands=[];polVotes=[];polHist=[];shiftCnt=0;resetAvg();trace=null;lastD=0;msg('Mencari ulang delay…')};
+$('nl').onclick=()=>{if(!locked)return msg('Delay belum terkunci.');lat=(n0+dfr)/sr*1000;latEng=wkOk?'wk':'sp';sv();msg('Nol Latensi: '+lat.toFixed(2)+' ms dijadikan 0 (mis. loopback atau mik menempel speaker).')};
+$('nlx').onclick=()=>{lat=0;latEng='';sv();msg('Nol Latensi dihapus: delay relatif = delay total.')};
+$('inv').onclick=()=>{inv=!inv;$('inv').textContent='Balik fase 180°: '+(inv?'On':'Off');$('inv').classList.toggle('on',inv);needDraw=true};
+$('src').onchange=async()=>{updSw();$('fl').style.display=$('src').value==='file'?'flex':'none';
+ if(running){try{await prepSrc();locked=false;cands=[];polVotes=[];polHist=[];trace=null;resetAvg();pFrom=w}catch(e){msg(e.message)}}};
+$('fft').onchange=()=>{if(running){resetAvg();pFrom=w}};
+function setTrim(v){v=Math.round(v*100)/100;if(!isFinite(v))v=0;v=Math.max(-5,Math.min(5,v));$('trim').value=v;sv();if(S)makeTrace();needDraw=true}
+$('trim').addEventListener('change',()=>setTrim(+$('trim').value));
+[['trm',-.05],['trp',.05]].forEach(([id,st])=>$(id).addEventListener('click',()=>setTrim(trS()+st)));
+$('trk').onclick=()=>{if(!trace||!trace.pol)return msg('Belum ada IR. Ukur dulu sampai hasil tampil.');const d=trace.pol.tpk;setTrim(trS()+d);msg('Trim fase digeser '+d.toFixed(2)+' ms agar puncak IR berada di 0 ms.')};
+function setVol(v){v=Math.round(+v);if(!isFinite(v))v=0;v=Math.max(0,Math.min(100,v));$('vol').value=v;$('volv').textContent=v;vol=Math.pow(v/100,2);
+ $('vdb').textContent=v?'· '+(20*Math.log10(vol)).toFixed(0)+' dBFS':'· mati';if(wk)wk.port.postMessage({v:vol});sv()}
+const volShow=()=>setVol($('vol').value);volShow();
+$('vol').oninput=()=>setVol($('vol').value);
+[['vm',-1],['vp',1]].forEach(([id,st])=>{const b=$(id);let t=null,iv=null;const stop=()=>{clearTimeout(t);clearInterval(iv)},go=()=>setVol(+$('vol').value+st);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();stop();go();t=setTimeout(()=>{iv=setInterval(go,90)},450)});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop));
+ b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+$('sdur').addEventListener('change',()=>{updSw();if(running)msg('Ganti durasi sweep: tekan Beku lalu Mulai lagi.')});
+$('rep').addEventListener('change',()=>{updSw();if(running)msg('Ganti pengulangan: tekan Beku lalu Mulai lagi.')});
+$('mode').onchange=$('dev').onchange=()=>{if(running)msg('Ganti mode/perangkat input: tekan Beku lalu Mulai lagi.')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)ctx.resume()});
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',fillDevs);
+KEYS.forEach(k=>$(k).addEventListener('change',()=>{sv();if(S)makeTrace();needDraw=needR=true}));
+$('vol').addEventListener('input',sv);
+$('fl').style.display=$('src').value==='file'?'flex':'none';updSw();
+/* RTA */
+let spA=null,spDt=0,spNf=0,spOn=false,spN2=0,spHist=[],rSpB=null,spLast=0,spStab='',spCh='',tab='tf',rS=null,rPk=null,rBand=null,rW=0,rT0=0,rLast=0,pkOn=false,needR=true,rcx=-1,rwn=null,rwN=0,rre=null,rim=null;
+function rtaStep(now){
+ const N2=+$('rfft').value,srcA=$('rch').value==='ref'?ref:mes;
+ if(w<N2+8)return;
+ if(w<rW){rS=null;rPk=null}rW=w;
+ if(rwN!==N2){rwN=N2;rwn=hann(N2);rre=new Float64Array(N2);rim=new Float64Array(N2);rS=null;rPk=null}
+ const dt=rT0?Math.min(1,(now-rT0)/1000):.12;rT0=now;
+ for(let i=0;i<N2;i++){rre[i]=srcA[(w-N2+i)&MK]*rwn[i];rim[i]=0}
+ fft(rre,rim,false);
+ const H=N2/2,tau=+$('ravg').value,al=tau?1-Math.exp(-dt/tau):1;
+ spStep(N2,dt);
+ if(!rS){rS=new Float64Array(H+1);for(let k=0;k<=H;k++)rS[k]=rre[k]*rre[k]+rim[k]*rim[k]}
+ else for(let k=0;k<=H;k++)rS[k]+=al*(rre[k]*rre[k]+rim[k]*rim[k]-rS[k]);
+ const PO=+$('rbd').value,df=sr/N2,f1=Math.min(20000,sr*.475),M=Math.floor(Math.log2(f1/20)*PO)+1,g=Math.pow(2,1/(2*PO)),E=new Float64Array(H+2);
+ for(let k=0;k<=H;k++)E[k+1]=E[k]+rS[k];
+ const C=x=>{const u=Math.max(0,Math.min(H+1,x+.5)),i=Math.min(Math.floor(u),H);return E[i]+(u-i)*rS[i]},
+  nor=.09375*N2*N2,f=new Float64Array(M),l=new Float64Array(M),mic=$('rch').value!=='ref';
+ for(let i=0;i<M;i++){const fq=20*Math.pow(2,i/PO);f[i]=fq;l[i]=10*Math.log10(Math.max(C(fq*g/df)-C(fq/g/df),0)/nor+1e-20)-(mic?calAt(fq):0)}
+ let pi=0;for(let i=1;i<M;i++)if(l[i]>l[pi])pi=i;
+ rBand={f,l,M,PO,pi};
+ const sv2=splStep(srcA,mic,dt),of=+$('rofs').value||0;$('spv').textContent=sv2.toFixed(1);$('spu').textContent='dB'+$('rwt').value+' SPL';
+ $('smx').textContent=spMax.toFixed(1);$('slq').textContent=(10*Math.log10(spE/spT+1e-20)+of).toFixed(1);
+ const pf=f[pi];$('spk').textContent=pf.toFixed(pf<100?1:0)+' Hz · '+note(pf);
+ const pd=20*Math.log10((mic?pkM:pkR)+1e-9);[...$('led').children].forEach((b,i)=>b.classList.toggle('on',pd>=-60+i*2));
+ if(pkOn){if(!rPk||rPk.length!==M)rPk=Float64Array.from(l);else for(let i=0;i<M;i++)if(l[i]>rPk[i])rPk[i]=l[i]}
+ needR=true}
+function bandCurve(Sx,N2,PO,mic){const H=N2/2,df=sr/N2,f1=Math.min(20000,sr*.475),M=Math.floor(Math.log2(f1/20)*PO)+1,g=Math.pow(2,1/(2*PO)),E=new Float64Array(H+2);
+ for(let k=0;k<=H;k++)E[k+1]=E[k]+Sx[k];
+ const C=x=>{const u=Math.max(0,Math.min(H+1,x+.5)),i=Math.min(Math.floor(u),H);return E[i]+(u-i)*Sx[i]},nor=.09375*N2*N2,f=new Float64Array(M),l=new Float64Array(M);
+ for(let i=0;i<M;i++){const fq=20*Math.pow(2,i/PO);f[i]=fq;l[i]=10*Math.log10(Math.max(C(fq*g/df)-C(fq/g/df),0)/nor+1e-20)-(mic?calAt(fq):0)}
+ return{f,l,M,PO}}
+function spStep(N2,dt){if(!spOn)return;if(pkR>.98||pkM>.98)return;const H=N2/2;
+ if(!spA||spN2!==N2){spA=new Float64Array(H+1);spDt=0;spNf=0;spN2=N2;spHist=[];rSpB=null;spLast=0}
+ for(let k=0;k<=H;k++)spA[k]+=dt*(rre[k]*rre[k]+rim[k]*rim[k]);spDt+=dt;spNf++;
+ const Sx=new Float64Array(H+1);for(let k=0;k<=H;k++)Sx[k]=spA[k]/spDt;
+ const PO=+$('rbd').value;rSpB=bandCurve(Sx,N2,PO,$('rch').value!=='ref');
+ if(spDt-spLast>=5){spLast=spDt;spHist.push({t:spDt,l:Float64Array.from(rSpB.l),PO});if(spHist.length>6)spHist.shift()}
+ const old=spHist.find(h=>spDt-h.t>=9.5&&h.PO===PO&&h.l.length===rSpB.l.length);
+ if(old){const w2=Math.max(1,Math.round(PO/3)),sm=a=>{const o=new Float64Array(a.length);for(let i=0;i<a.length;i++){let s=0,n=0;for(let j=Math.max(0,i-w2);j<=Math.min(a.length-1,i+w2);j++){s+=a[j];n++}o[i]=s/n}return o},
+  A=sm(rSpB.l),B=sm(old.l);let d=0,n=0;for(let i=0;i<rSpB.M;i++)if(rSpB.f[i]>=100&&rSpB.f[i]<=10000){d+=Math.abs(A[i]-B[i]);n++}d=n?d/n:0;
+  spCh=d.toFixed(2);spStab=d<.5?'ok':'wr'}else{spCh='';spStab=''}
+ needR=true}
+function spTxt(){const el=$('rss');if(!spA&&!spOn){el.textContent='Rata-rata spasial belum dimulai.';return}
+ const m=Math.floor(spDt/60),sc=Math.round(spDt%60);
+ el.innerHTML=(spOn?'<b class=ok>MEREKAM</b>':'<b class=wr>BERHENTI</b>')+' · '+(m?m+' mnt ':'')+sc+' dtk · '+spNf+' frame · '+(spStab?(spStab==='ok'?'<b class=ok>STABIL</b>':'<b class=wr>belum stabil</b>')+' (perubahan 10 dtk terakhir '+spCh+' dB)':'menunggu 10 dtk untuk menilai kestabilan')}
+let spP=null,spMax=-1e9,spE=0,spT=0,spN=0,spW=null,spWk='',spwn=null;
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function note(f){const n=12*Math.log2(f/440)+69,r=Math.round(n),c=Math.round((n-r)*100);return NN[(r%12+12)%12]+(Math.floor(r/12)-1)+(c?(c>0?' +':' ')+c+'c':'')}
+function wdb(f,t){const f2=f*f,a=12194*12194;if(t==='A'){const ra=a*f2*f2/((f2+424.36)*Math.sqrt((f2+11599.29)*(f2+544496.41))*(f2+a));return 20*Math.log10(ra)+2}
+ if(t==='C'){const rc=a*f2/((f2+424.36)*(f2+a));return 20*Math.log10(rc)+.06}return 0}
+function splStep(srcA,mic,dt){const n=8192,H=n/2,t=$('rwt').value,k=t+sr+(mic&&cal?cal.f.length+'_'+cal.a.join(','):'');
+ if(!spwn)spwn=hann(n);
+ if(spWk!==k||!spW){spWk=k;spW=new Float64Array(H+1);for(let i=1;i<=H;i++){const f=i*sr/n;spW[i]=f<10?0:Math.pow(10,(wdb(f,t)-(mic?calAt(f):0))/10)}}
+ const re=new Float64Array(n),im=new Float64Array(n);for(let i=0;i<n;i++)re[i]=srcA[(w-n+i)&MK]*spwn[i];fft(re,im,false);
+ let P=0;for(let i=1;i<=H;i++)P+=(re[i]*re[i]+im[i]*im[i])*spW[i];P*=2/(n*n*.375);
+ const tau=+$('rtw').value,al=1-Math.exp(-dt/tau);spP=spP==null?P:spP+al*(P-spP);
+ spE+=P*dt;spT+=dt;const v=10*Math.log10(spP+1e-20)+(+$('rofs').value||0);if(v>spMax)spMax=v;return v}
+function spReset(){spP=null;spMax=-1e9;spE=0;spT=0;$('smx').textContent=$('slq').textContent='--'}
+function ledInit(){const e=$('led');for(let i=0;i<30;i++){const b=document.createElement('i'),d=-60+i*2;b.style.background=d>=-4?'#ef4444':d>=-14?'#eab308':'#22c55e';e.appendChild(b)}}
+ledInit();
+function rtaTick(now){
+ if(running&&now-rLast>=100){rLast=now;rtaStep(now)}
+ const N2=+$('rfft').value,PO=+$('rbd').value,fr=sr/N2*PO/Math.LN2,clp=(pkR>.98||pkM>.98)?' <b class=bd>CLIPPING!</b>':'';
+ $('st').innerHTML=(running||rBand?(mute?'<b class=ok>LIVE</b> (tanpa sinyal) · ':'<b class=wr>UKUR</b> (sinyal diputar) · ')+(rBand?'Puncak <b>'+rBand.f[rBand.pi].toFixed(rBand.f[rBand.pi]<100?1:0)+' Hz</b> ('+rBand.l[rBand.pi].toFixed(1)+' dBFS)<br>':'')+'Level mik '+lvM.toFixed(0)+' dBFS · ref '+lvR.toFixed(0)+' dBFS'+clp+' · FFT '+N2+' ('+(sr/N2).toFixed(2)+' Hz/bin)<br>':'Tekan Mulai untuk RTA.')
+  +(fr>20?'<span class=wr>Di bawah ±'+fr.toFixed(0)+' Hz, pita 1/'+PO+' lebih sempit dari resolusi FFT (nilai terinterpolasi). Naikkan FFT atau pakai pita lebih lebar.</span>':'');
+ spTxt();
+ if(needR){needR=false;drawR()}}
+function drawR(){
+ const cv=$('cr'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;
+ if(!W)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
+ const L=38,Rg=12,Tp=8,B=20,pw=W-L-Rg,ph=Hh-Tp-B,top=+$('rtop').value,sp=+$('rspn').value,
+  lx=f=>L+pw*Math.log(f/20)/Math.log(1000),yv=v=>Tp+ph*(top-v)/sp;
+ g.font='11px system-ui';g.lineWidth=1;
+ for(let d=20;d<=10000;d*=10)for(let m=1;m<10;m++){const f=d*m;if(f>20000)break;const x=lx(f);
+  g.strokeStyle=m===1?'#33414f':'#1b242e';g.beginPath();g.moveTo(x,Tp);g.lineTo(x,Tp+ph);g.stroke()}
+ g.fillStyle='#8a98a6';g.textAlign='center';
+ [20,50,100,200,500,1000,2000,5000,10000,20000].forEach(f=>g.fillText(f>=1000?f/1000+'k':f,lx(f),Hh-6));
+ g.textAlign='right';
+ for(let v=top;v>=top-sp-.01;v-=10){const y=yv(v);g.strokeStyle='#1b242e';g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillStyle='#38bdf8';g.fillText(v,L-4,y+4)}
+ g.save();g.beginPath();g.rect(L,Tp,pw,ph);g.clip();
+ if(rBand){const{f,l,M,PO}=rBand,gg=Math.pow(2,1/(2*PO)),yb=Tp+ph;
+  if($('rbar').checked){g.fillStyle='rgba(56,189,248,.55)';
+   for(let i=0;i<M;i++){const x1=lx(f[i]/gg),x2=lx(f[i]*gg),y=yv(l[i]);g.fillRect(x1,y,Math.max(1,x2-x1-(x2-x1>4?1:0)),yb-y)}}
+  else{g.beginPath();for(let i=0;i<M;i++){const x=lx(f[i]),y=yv(l[i]);i?g.lineTo(x,y):g.moveTo(x,y)}
+   const gr=g.createLinearGradient(0,Tp,0,yb);gr.addColorStop(0,'rgba(34,211,238,.38)');gr.addColorStop(1,'rgba(34,211,238,.06)');
+   g.save();g.lineTo(lx(f[M-1]),yb);g.lineTo(lx(f[0]),yb);g.closePath();g.fillStyle=gr;g.fill();g.restore();
+   g.beginPath();for(let i=0;i<M;i++){const x=lx(f[i]),y=yv(l[i]);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle='#22d3ee';g.lineWidth=2.5;g.lineJoin='round';g.stroke()}
+  g.fillStyle='#8a98a6';g.textAlign='center';g.font='12px system-ui';g.fillText('Smoothing 1/'+PO+' oktaf',L+pw/2,Tp+14);
+  if(rSpB&&rSpB.M>1){g.strokeStyle='#facc15';g.lineWidth=3;g.lineJoin='round';g.beginPath();for(let i=0;i<rSpB.M;i++){const x=lx(rSpB.f[i]),y=yv(rSpB.l[i]);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.fillStyle='#facc15';g.textAlign='right';g.font='12px system-ui';g.fillText('Rata-rata spasial',L+pw-6,Tp+14)}
+  if(pkOn&&rPk&&rPk.length===M){g.strokeStyle='#fb923c';g.lineWidth=2;g.beginPath();for(let i=0;i<M;i++){const x=lx(f[i]),y=yv(rPk[i]);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}
+ else{g.fillStyle='#8a98a6';g.textAlign='center';g.font='13px system-ui';g.fillText(running?'Menunggu data…':'Tekan Mulai untuk RTA',L+pw/2,Tp+ph/2)}
+ if(rcx>=L&&rcx<=L+pw){g.strokeStyle='#e8eef4';g.globalAlpha=.5;g.beginPath();g.moveTo(rcx,Tp);g.lineTo(rcx,Tp+ph);g.stroke();g.globalAlpha=1}
+ g.restore();
+ if(rcx>=L&&rcx<=L+pw){const fq=20*Math.pow(1000,(rcx-L)/pw);let tx=Math.round(fq)+' Hz';
+  if(rBand){const i=Math.max(0,Math.min(rBand.M-1,Math.round(Math.log2(fq/20)*rBand.PO)));
+   tx=rBand.f[i].toFixed(rBand.f[i]<100?1:0)+' Hz ('+note(rBand.f[i])+') · '+rBand.l[i].toFixed(1)+' dBFS'+(pkOn&&rPk&&rPk.length===rBand.M?' · puncak '+rPk[i].toFixed(1):'')+(rSpB&&rSpB.M===rBand.M?' · rata² spasial '+rSpB.l[i].toFixed(1):'')}
+  $('rd2').textContent=tx}else $('rd2').textContent='Sentuh grafik untuk memasang kursor (geser ke tepi kiri/kanan untuk menghapus). Biru = level RTA, oranye = peak hold.'}
+function setTab(t){tab=t;const r=t==='rta',c=t==='cal';
+ if(c&&$('kms').value==='int'&&$('src').value!=='pink'){$('src').value='pink';if($('src').onchange)$('src').onchange()}
+ updMute();$('rsp').style.display=r?'block':'none';$('spl').style.display=r?'flex':'none';$('kalp').style.display=c?'block':'none';
+ $('cv').style.display=t==='tf'?'block':'none';$('cr').style.display=r?'block':'none';$('ck').style.display=c?'block':'none';
+ $('tfb').style.display=t==='tf'?'contents':'none';$('rtab').style.display=r?'contents':'none';
+ $('tfs').style.display=t==='tf'?'block':'none';$('rtas').style.display=r?'block':'none';
+ $('t1').classList.toggle('on',t==='tf');$('t2').classList.toggle('on',r);$('t3').classList.toggle('on',c);$('rd2').textContent='';needDraw=needR=needK=true}
+function updMute(){const was=mute;mute=(tab==='rta'&&$('rmd').value==='live')||(tab==='cal'&&$('kms').value==='ext');
+ if(running&&was&&!mute){prepSrc().then(()=>msg(tab==='tf'?'Sinyal uji diputar (tab TF).':'Mode Ukur: sinyal uji diputar.')).catch(e=>{mute=true;msg(e.message+' Sinyal tetap mati.')})}
+ if(running&&!was&&mute)msg(tab==='cal'?'Sumber luar: aplikasi tidak memutar sinyal.':'Mode Live: sinyal dimatikan, RTA mendengarkan suara sekitar.');
+ $('src').disabled=$('vol').disabled=$('vm').disabled=$('vp').disabled=mute;if(wk)wk.port.postMessage({mt:mute?1:0});needR=true}
+$('rmd').addEventListener('change',()=>{updMute();rS=null;rPk=null;spReset()});
+$('rsr').onclick=spReset;
+$('rsb').onclick=()=>{if(!spOn&&!running)return msg('Tekan Mulai dulu, lalu mulai rata-rata spasial.');spOn=!spOn;$('rsb').textContent='Rata-rata spasial: '+(spOn?'Berhenti':'Mulai');needR=true};
+function spClear(){spA=null;spDt=0;spNf=0;spHist=[];rSpB=null;spLast=0;spStab='';spCh='';needR=true}
+$('rsr2').onclick=spClear;
+['rch','rfft'].forEach(k=>$(k).addEventListener('change',spClear));
+$('rsi').onclick=()=>{const h=$('rsinfo');h.hidden=!h.hidden;$('rsi').setAttribute('aria-expanded',String(!h.hidden))};
+$('rsv').onclick=()=>{if(!rSpB)return msg('Belum ada rata-rata spasial. Mulai dulu dan gerakkan mik.');
+ const d=new Date(),z=n=>String(n).padStart(2,'0'),stamp=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());
+ let t='* Measurement data measured by MINI TF-RTA v1.14\n* RTA spatial average (energy average), 1/'+rSpB.PO+' octave, FFT '+spN2+', '+Math.round(spDt)+' s, '+spNf+' frames\n* Mic calibration: '+(cal?'applied':'none')+'\n* Freq(Hz) Level(dBFS)\n';
+ for(let i=0;i<rSpB.M;i++)t+=rSpB.f[i].toFixed(3)+' '+rSpB.l[i].toFixed(2)+'\n';
+ const a=document.createElement('a'),fn='RTA_spasial_'+stamp+'.txt';a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg('Tersimpan: '+fn)};['rwt','rch'].forEach(k=>$(k).addEventListener('change',spReset));
+$('r94').onclick=()=>{if(!running||spP==null)return msg('Tekan Mulai dulu, pasang kalibrator 94 dB di mik, lalu tekan Kalibrasi 94 dB.');
+ const cur=10*Math.log10(spP+1e-20);$('rofs').value=(94-cur).toFixed(1);sv();spReset();msg('Offset SPL diset '+$('rofs').value+' dB (pembacaan sekarang = 94 dB).')};
+$('t1').onclick=()=>setTab('tf');$('t2').onclick=()=>setTab('rta');$('t3').onclick=()=>setTab('cal');
+$('rpk').onclick=()=>{pkOn=!pkOn;rPk=null;$('rpk').textContent='Peak hold: '+(pkOn?'On':'Off');$('rpk').classList.toggle('on',pkOn);needR=true};
+$('rpr').onclick=()=>{rPk=null;needR=true};
+$('rrs').onclick=()=>{rS=null;rPk=null;spReset();needR=true};
+['rbd','rfft'].forEach(k=>$(k).addEventListener('change',()=>{rPk=null;if(k==='rfft')rS=null}));
+const crv=$('cr');['pointermove','pointerdown'].forEach(n=>crv.addEventListener(n,e=>{rcx=e.clientX-crv.getBoundingClientRect().left;needR=true}));
+crv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){rcx=-1;needR=true}});
+crv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const W=crv.clientWidth;if(rcx<38||rcx>W-12){rcx=-1;needR=true}});
+fillDevs();resetAvg();draw();
+</script></body></html>

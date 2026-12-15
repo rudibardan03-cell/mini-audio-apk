@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Audio Tools</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6a737d;--bd:#d9dde2;--acc:#1f6feb;--ok:#1a7f37;--bad:#c62828}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1317;--card:#181d23;--tx:#e8ebef;--mut:#8b95a1;--bd:#2c343d;--acc:#58a6ff;--ok:#3fb950;--bad:#ff6b6b}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif;padding:20px;max-width:520px;margin-inline:auto}
+  h1{font-size:1.4rem;margin:8px 0 2px}
+  p{color:var(--mut);margin:0 0 16px;font-size:.92rem}
+  a.btn{display:block;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:10px;color:var(--tx);text-decoration:none}
+  a.btn b{display:block;color:var(--acc)}
+  a.btn span{font-size:.85rem;color:var(--mut)}
+  #st{font-size:.88rem;margin-top:14px}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<h1>Mini Audio Tools</h1>
+<p>Audio USB stereo untuk aplikasi di bawah. Mulai dari Cek Kanal untuk memastikan interface Anda terbaca 2 kanal.</p>
+
+<a class="btn" href="Cek-Kanal.html"><b>Cek Kanal</b><span>Uji apakah kiri dan kanan terbaca terpisah</span></a>
+<a class="btn" href="Mini-TF-RTA.html"><b>Mini-TF-RTA</b><span>RTA dan fungsi transfer</span></a>
+<a class="btn" href="Mini-Smaart.html"><b>Mini-Smaart</b><span>Pengukuran dengan referensi loopback</span></a>
+
+<div id="st">Memeriksa plugin USB stereo…</div>
+
+<script src="usb-stereo-shim.js"></script>
+<script>
+  var n = 0;
+  var iv = setInterval(function () {
+    var el = document.getElementById('st'), s = window.__usbStereo;
+    if (s && s.ready) { el.textContent = 'Plugin USB stereo: aktif'; el.className = 'ok'; clearInterval(iv); }
+    else if (s && s.ready === false) { el.textContent = 'Plugin USB stereo: tidak ditemukan (' + (s.reason || '') + ')'; el.className = 'bad'; clearInterval(iv); }
+    else if (++n > 30) { el.textContent = 'Plugin USB stereo: tidak aktif (halaman dibuka di browser biasa?)'; el.className = 'bad'; clearInterval(iv); }
+  }, 200);
+</script>
+</body>
+</html>
