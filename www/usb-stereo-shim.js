@@ -358,22 +358,3 @@
     }, 100);
   }
 })();
-
-
-/* Tombol kembali ke menu utama (tidak muncul di index.html) */
-(function () {
-  var path = location.pathname.split('/').pop();
-  if (path === '' || path === 'index.html') return;
-  function add() {
-    if (document.getElementById('mat-back-btn')) return;
-    var a = document.createElement('a');
-    a.id = 'mat-back-btn';
-    a.href = 'index.html';
-    a.textContent = '\u2190 Menu';
-    a.style.cssText = 'position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483647;' +
-      'background:rgba(31,111,235,.92);color:#fff;font:600 13px system-ui,sans-serif;padding:8px 14px;' +
-      'border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35)';
-    document.body.appendChild(a);
-  }
-  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
-})();
